@@ -39,8 +39,12 @@ p{margin:0}
 section{padding:34px 0 6px;scroll-margin-top:calc(72px + var(--safe-t) + var(--app-top) + var(--ad-h))}
 .app-topbar{display:none}
 
-/* ---------- top ad banner ---------- */
-.top-ad{position:sticky;top:0;z-index:55;background:var(--surface2);border-bottom:1px solid var(--line)}
+/* ---------- sticky top chrome: ad + desktop tabbar as one stack ---------- */
+.chrome-top{position:static;background:var(--bg)}
+@media (min-width:1025px){
+  .chrome-top{position:sticky;top:0;z-index:55}
+}
+.top-ad{position:relative;z-index:2;background:var(--surface2);border-bottom:1px solid var(--line)}
 .top-ad-inner{max-width:1180px;margin:0 auto;padding:6px var(--pad-x);min-height:var(--ad-h);
   display:flex;align-items:center;justify-content:center}
 .top-ad .adsbygoogle{width:100%;min-height:calc(var(--ad-h) - 12px)}
@@ -68,7 +72,7 @@ section{padding:34px 0 6px;scroll-margin-top:calc(72px + var(--safe-t) + var(--a
 .notice p{margin-top:8px}
 
 /* ---------- tab bar: top on desktop, bottom on compact ---------- */
-.tabbar{position:sticky;top:var(--ad-h);z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);
+.tabbar{position:relative;z-index:1;background:color-mix(in srgb,var(--surface) 92%,transparent);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .tabbar .wrap{display:flex;align-items:center;gap:14px;padding-top:8px;padding-bottom:8px}
 .brand{font-family:var(--font-source-serif),"Source Serif 4",Georgia,serif;font-weight:700;font-size:19px;color:var(--green);

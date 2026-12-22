@@ -217,50 +217,52 @@ export default function MyGreenPathApp() {
 
   return (
     <>
-      <TopAdBanner />
-      <header className="app-topbar" aria-label="App bar">
-        <div className="brand">
-          MyGreenPath<small>Green Card Planner</small>
-        </div>
-        <div className="route-chip" id="routeChip" aria-live="polite">
-          {route.short}
-        </div>
-      </header>
-
-      <div className="tabbar">
-        <div className="wrap">
+      <div className="chrome-top">
+        <TopAdBanner />
+        <header className="app-topbar" aria-label="App bar">
           <div className="brand">
             MyGreenPath<small>Green Card Planner</small>
           </div>
-          <div
-            className="tabs"
-            role="tablist"
-            aria-label="MyGreenPath sections"
-            onKeyDown={onTabKeyDown}
-          >
-            {TAB_IDS.map((id) => {
-              const Icon = TAB_ICONS[id];
-              const active = id === currentTab;
-              return (
-                <button
-                  key={id}
-                  className="tab"
-                  role="tab"
-                  id={`tab-${id}`}
-                  aria-controls={`panel-${id}`}
-                  aria-selected={active}
-                  tabIndex={active ? 0 : -1}
-                  type="button"
-                  onClick={() => setTab(id)}
-                >
-                  <Icon />
-                  <span>
-                    <span className="tab-label">{TAB_META[id].label}</span>
-                    <span className="tab-sub">{TAB_META[id].sub}</span>
-                  </span>
-                </button>
-              );
-            })}
+          <div className="route-chip" id="routeChip" aria-live="polite">
+            {route.short}
+          </div>
+        </header>
+
+        <div className="tabbar">
+          <div className="wrap">
+            <div className="brand">
+              MyGreenPath<small>Green Card Planner</small>
+            </div>
+            <div
+              className="tabs"
+              role="tablist"
+              aria-label="MyGreenPath sections"
+              onKeyDown={onTabKeyDown}
+            >
+              {TAB_IDS.map((id) => {
+                const Icon = TAB_ICONS[id];
+                const active = id === currentTab;
+                return (
+                  <button
+                    key={id}
+                    className="tab"
+                    role="tab"
+                    id={`tab-${id}`}
+                    aria-controls={`panel-${id}`}
+                    aria-selected={active}
+                    tabIndex={active ? 0 : -1}
+                    type="button"
+                    onClick={() => setTab(id)}
+                  >
+                    <Icon />
+                    <span>
+                      <span className="tab-label">{TAB_META[id].label}</span>
+                      <span className="tab-sub">{TAB_META[id].sub}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

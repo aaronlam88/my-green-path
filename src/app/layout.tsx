@@ -56,6 +56,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable}`}>
+      <head>
+        {hasAdSenseClient() ? (
+          <>
+            <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+            <script
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+              crossOrigin="anonymous"
+            />
+          </>
+        ) : null}
+      </head>
       <body>
         <AdSenseScript />
         {children}
