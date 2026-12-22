@@ -8,30 +8,31 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import {
-  CLOCKS,
-  CLOCK_ROUTES,
-  CONCEPTS,
-  QUESTIONS,
-  ROUTES,
-  routeById,
-  type RouteId,
-} from "@/data";
+import { CLOCK_ROUTES, QUESTIONS, type RouteId } from "@/data";
 import {
   IconClock,
   IconExplore,
   IconPath,
   IconSearch,
 } from "@/components/icons";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import TopAdBanner from "@/components/TopAdBanner";
+import { useLocale } from "@/i18n/LocaleProvider";
 import {
   HASH_TABS,
   TAB_IDS,
-  TAB_META,
   isNarrow,
   scrollToId,
   type TabId,
 } from "@/lib/tabs";
+
+function firstSentence(summary: string) {
+  const latin = summary.search(/\.\s/);
+  const cjk = summary.indexOf("。");
+  if (cjk >= 0 && (latin < 0 || cjk < latin)) return summary.slice(0, cjk + 1);
+  if (latin >= 0) return summary.slice(0, latin + 1);
+  return summary;
+}
 
 const TAB_ICONS = {
   mypath: IconPath,
@@ -40,9 +41,8 @@ const TAB_ICONS = {
   finder: IconSearch,
 } as const;
 
-const STAGES = ["Start", "Petition / status", "Queue", "Final door"];
-
 export default function MyGreenPathApp() {
+  const { ui, routes, clocks, concepts, questions, routeById, t } = useLocale();
   const [currentTab, setCurrentTab] = useState<TabId>("mypath");
   const [currentRoute, setCurrentRoute] = useState<RouteId>("student");
   const [currentState, setCurrentState] = useState(0);
@@ -52,6 +52,7 @@ export default function MyGreenPathApp() {
   const [showAllStates, setShowAllStates] = useState(false);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const [answers, setAnswers] = useState<number[]>(() => QUESTIONS.map(() => -1));
+  const stages = [ui.colStart, ui.colPetition, ui.colQueue, ui.colFinalDoor];
 
   const route = routeById(currentRoute);
 
@@ -67,7 +68,7 @@ export default function MyGreenPathApp() {
       setCurrentState(Math.min(remembered, next.states.length - 1));
       setSummaryExpanded(false);
     },
-    [currentRoute, currentState],
+    [currentRoute, currentState, routeById],
   );
 
   const setTab = useCallback(
@@ -122,10 +123,12 @@ export default function MyGreenPathApp() {
     window.addEventListener("hashchange", applyHash);
     const hash = (location.hash || "").replace("#", "");
     const target = HASH_TABS[hash] || "mypath";
-    setCurrentTab(target);
-    if (hash && document.getElementById(hash) && hash !== target) {
-      requestAnimationFrame(() => scrollToId(hash));
-    }
+    queueMicrotask(() => {
+      setCurrentTab(target);
+      if (hash && document.getElementById(hash) && hash !== target) {
+        scrollToId(hash);
+      }
+    });
     return () => window.removeEventListener("hashchange", applyHash);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only hash bootstrap
   }, []);
@@ -219,24 +222,27 @@ export default function MyGreenPathApp() {
     <>
       <div className="chrome-top">
         <TopAdBanner />
-        <header className="app-topbar" aria-label="App bar">
+        <header className="app-topbar" aria-label={ui.appBar}>
           <div className="brand">
-            MyGreenPath<small>Green Card Planner</small>
+            MyGreenPath<small>{ui.brandSubtitle}</small>
           </div>
-          <div className="route-chip" id="routeChip" aria-live="polite">
-            {route.short}
+          <div className="app-topbar-actions">
+            <div className="route-chip" id="routeChip" aria-live="polite">
+              {route.short}
+            </div>
+            <LanguageSwitcher />
           </div>
         </header>
 
         <div className="tabbar">
           <div className="wrap">
             <div className="brand">
-              MyGreenPath<small>Green Card Planner</small>
+              MyGreenPath<small>{ui.brandSubtitle}</small>
             </div>
             <div
               className="tabs"
               role="tablist"
-              aria-label="MyGreenPath sections"
+              aria-label={ui.sections}
               onKeyDown={onTabKeyDown}
             >
               {TAB_IDS.map((id) => {
@@ -256,8 +262,8 @@ export default function MyGreenPathApp() {
                   >
                     <Icon />
                     <span>
-                      <span className="tab-label">{TAB_META[id].label}</span>
-                      <span className="tab-sub">{TAB_META[id].sub}</span>
+                      <span className="tab-label">{ui.tabs[id].label}</span>
+                      <span className="tab-sub">{ui.tabs[id].sub}</span>
                     </span>
                   </button>
                 );
@@ -279,62 +285,47 @@ export default function MyGreenPathApp() {
           <header className="hero">
             <div className="hero-inner">
               <div className="hero-copy">
-                <p className="eyebrow">MyGreenPath · Green Card Planner</p>
-                <h1>
-                  See every route to a green card — and every deadline on the way.
-                </h1>
-                <p className="lede">
-                  Pick your path below and see only what&rsquo;s ahead — step by
-                  step, with each clock and its paperwork. The other tabs hold the
-                  full map, every hard deadline, and the route finder.
-                </p>
+                <p className="eyebrow">{ui.heroEyebrow}</p>
+                <h1>{ui.heroTitle}</h1>
+                <p className="lede">{ui.heroLede}</p>
                 <div className="hero-stats">
                   <span>
-                    <b>9</b>routes mapped
+                    <b>9</b>
+                    {ui.statRoutes}
                   </span>
                   <span>
-                    <b>~45</b>states with clocks &amp; paperwork
+                    <b>~45</b>
+                    {ui.statStates}
                   </span>
                   <span>
-                    <b>2</b>final doors: I-485 or consular
+                    <b>2</b>
+                    {ui.statDoors}
                   </span>
                 </div>
               </div>
               <details className="notice">
-                <summary>
-                  Educational map, not legal advice — read before filing
-                </summary>
-                <p>
-                  Rules, fees, and queues change — sometimes mid-case. Confirm every
-                  deadline on USCIS / State Department pages (in the Deadlines tab)
-                  and talk to an immigration attorney before filing, especially if
-                  you have ever overstayed, been denied, or fear return to your
-                  country. Content checked December 2026.
-                </p>
+                <summary>{ui.noticeSummary}</summary>
+                <p>{ui.noticeBody}</p>
               </details>
             </div>
           </header>
 
           <section id="explorer">
             <div className="section-head">
-              <h2 id="explorerTitle">What&rsquo;s ahead</h2>
-              <p id="explorerIntro">
-                Only your path: where you are, what comes next, and the paperwork
-                to get there. Tick the paperwork, then mark the state complete to
-                advance.
-              </p>
+              <h2 id="explorerTitle">{ui.aheadTitle}</h2>
+              <p id="explorerIntro">{ui.aheadIntro}</p>
             </div>
 
             <div className="path-picker">
               <label>
-                Your path
+                {ui.yourPath}
                 <select
                   id="routeSelect"
-                  aria-label="Choose your path"
+                  aria-label={ui.choosePath}
                   value={currentRoute}
                   onChange={(e) => selectRoute(e.target.value as RouteId)}
                 >
-                  {ROUTES.map((r) => (
+                  {routes.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.short}
                     </option>
@@ -346,12 +337,12 @@ export default function MyGreenPathApp() {
                 type="button"
                 onClick={() => setTab("explore", { focusPanel: true })}
               >
-                All paths
+                {ui.allPaths}
               </button>
             </div>
 
-            <div className="route-tabs" role="group" aria-label="Choose a route">
-              {ROUTES.map((r) => (
+            <div className="route-tabs" role="group" aria-label={ui.chooseRoute}>
+              {routes.map((r) => (
                 <button
                   key={r.id}
                   type="button"
@@ -373,32 +364,32 @@ export default function MyGreenPathApp() {
                 type="button"
                 onClick={() => setSummaryExpanded((v) => !v)}
               >
-                {summaryExpanded ? "Show less" : "More about this route"}
+                {summaryExpanded ? ui.showLess : ui.moreAboutRoute}
               </button>
               <div className="meta">
                 <div>
-                  <b>For</b>
+                  <b>{ui.forLabel}</b>
                   {route.who}
                 </div>
                 <div>
-                  <b>Sponsor</b>
+                  <b>{ui.sponsorLabel}</b>
                   {route.sponsor}
                 </div>
                 <div>
-                  <b>Queue</b>
+                  <b>{ui.queueLabel}</b>
                   {route.queue}
                 </div>
                 <div>
-                  <b>First card</b>
+                  <b>{ui.firstCardLabel}</b>
                   {route.conditional}
                 </div>
               </div>
               <div className="ahead-strip">
                 <span className="now">
-                  Now: <b>{now.t}</b>
+                  {ui.nowLabel} <b>{now.t}</b>
                 </span>
                 <span className="next">
-                  {nextState ? `Next: ${nextState.t}` : "Final state on this route"}
+                  {nextState ? `${ui.nextLabel} ${nextState.t}` : ui.finalState}
                 </span>
                 <span className="progress-row">
                   <span className="progress-track">
@@ -408,7 +399,10 @@ export default function MyGreenPathApp() {
                     />
                   </span>
                   <b>
-                    {doneCount}/{route.states.length} done
+                    {t(ui.doneCount, {
+                      done: doneCount,
+                      total: route.states.length,
+                    })}
                   </b>
                 </span>
               </div>
@@ -416,19 +410,19 @@ export default function MyGreenPathApp() {
 
             <div className="graph-label">
               <h3 id="graphLabel">
-                {showAllStates ? "All states" : "Now & next"}
+                {showAllStates ? ui.allStates : ui.nowAndNext}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAllStates((v) => !v)}
               >
                 {showAllStates
-                  ? "Show only what's ahead"
-                  : `Show all ${route.states.length} states`}
+                  ? ui.showOnlyAhead
+                  : t(ui.showAllStates, { count: route.states.length })}
               </button>
             </div>
 
-            <div className="graph" id="graph" role="group" aria-label="States on this route">
+            <div className="graph" id="graph" role="group" aria-label={ui.statesOnRoute}>
               {visibleIndices.map((i, vi) => {
                 const s = route.states[i];
                 const stateDone = !!(done[route.id] || {})[i];
@@ -442,12 +436,12 @@ export default function MyGreenPathApp() {
                         : "ahead";
                 const status =
                   stateDone && i !== currentState
-                    ? "Done"
+                    ? ui.statusDone
                     : i === currentState
-                      ? "Now"
+                      ? ui.statusNow
                       : i === currentState + 1
-                        ? "Next"
-                        : "Ahead";
+                        ? ui.statusNext
+                        : ui.statusAhead;
                 return (
                   <span key={i} style={{ display: "contents" }}>
                     {vi > 0 ? (
@@ -460,7 +454,12 @@ export default function MyGreenPathApp() {
                       type="button"
                       data-pos={pos}
                       aria-current={i === currentState ? "step" : undefined}
-                      aria-label={`State ${i + 1} of ${route.states.length}: ${s.t} (${status})`}
+                      aria-label={t(ui.stateAria, {
+                        n: i + 1,
+                        total: route.states.length,
+                        title: s.t,
+                        status,
+                      })}
                       onClick={() => setCurrentStateRemembered(i)}
                     >
                       <span className="node-num">
@@ -468,7 +467,7 @@ export default function MyGreenPathApp() {
                       </span>
                       <span className="node-main">
                         <span className="step">
-                          State {i + 1} · {s.tag}
+                          {t(ui.stateStep, { n: i + 1, tag: s.tag })}
                         </span>
                         <b>{s.t}</b>
                         <span className="clock">{s.clock.split("·")[0]}</span>
@@ -483,26 +482,29 @@ export default function MyGreenPathApp() {
             <div className="detail" id="detail">
               <div className="card">
                 <span className="tag">
-                  State {currentState + 1} of {route.states.length} · {now.tag}
+                  {t(ui.stateOf, {
+                    n: currentState + 1,
+                    total: route.states.length,
+                    tag: now.tag,
+                  })}
                 </span>
                 <h3 style={{ fontSize: 21 }}>{now.t}</h3>
                 <div className="clock-box">
-                  <b>Time limit / clock</b>
+                  <b>{ui.timeLimit}</b>
                   {now.clock}
                 </div>
                 <p className="advance">
-                  <b>To advance:</b> {now.advance}
+                  <b>{ui.toAdvance}</b> {now.advance}
                 </p>
                 <p>{now.what}</p>
                 <div className="watch">
-                  <b>Watch out:</b> {now.watch}
+                  <b>{ui.watchOut}</b> {now.watch}
                 </div>
               </div>
               <div className="card">
-                <h3>Paperwork for this state</h3>
+                <h3>{ui.paperworkTitle}</h3>
                 <p className="small" style={{ marginTop: 4 }}>
-                  Tick items as you prepare them. Progress is kept for this session
-                  only.
+                  {ui.paperworkHint}
                 </p>
                 <div className="paper-progress">
                   <span className="progress-track">
@@ -539,18 +541,17 @@ export default function MyGreenPathApp() {
                   onClick={toggleComplete}
                 >
                   {isDone
-                    ? "State complete — tap to undo"
+                    ? ui.stateCompleteUndo
                     : currentState === route.states.length - 1
-                      ? "Complete final state"
-                      : "Mark complete & advance"}
+                      ? ui.completeFinal
+                      : ui.markComplete}
                 </button>
                 {checkedN < now.docs.length && !isDone ? (
                   <p
                     className="small"
                     style={{ marginTop: 8, textAlign: "center" }}
                   >
-                    Complete the paperwork to unlock advancing — like the real
-                    process.
+                    {ui.unlockAdvance}
                   </p>
                 ) : null}
                 <div className="state-nav">
@@ -560,7 +561,7 @@ export default function MyGreenPathApp() {
                     disabled={currentState === 0}
                     onClick={() => setCurrentStateRemembered(currentState - 1)}
                   >
-                    ← Previous
+                    {ui.previous}
                   </button>
                   <button
                     className="btn secondary"
@@ -568,14 +569,14 @@ export default function MyGreenPathApp() {
                     disabled={currentState === route.states.length - 1}
                     onClick={() => setCurrentStateRemembered(currentState + 1)}
                   >
-                    Next state →
+                    {ui.nextState}
                   </button>
                 </div>
               </div>
             </div>
 
             <div className="branches" id="branches">
-              <h4>Other possibilities from here</h4>
+              <h4>{ui.otherPossibilities}</h4>
               {route.branches.map(([id, label]) => (
                 <button
                   key={id}
@@ -599,42 +600,38 @@ export default function MyGreenPathApp() {
           hidden={currentTab !== "explore"}
         >
           <div className="panel-head">
-            <h2>Explore every route</h2>
-            <p>
-              Backups, branches, and parallel routes — compare them here, then tap
-              any lane to make it your path.
-            </p>
-            <nav className="subnav" aria-label="Explore sections">
-              <a href="#map">All-paths map</a>
-              <a href="#compare">Compare side by side</a>
+            <h2>{ui.exploreTitle}</h2>
+            <p>{ui.exploreIntro}</p>
+            <nav className="subnav" aria-label={ui.exploreSections}>
+              <a href="#map">{ui.mapLink}</a>
+              <a href="#compare">{ui.compareLink}</a>
             </nav>
           </div>
           <section id="map">
             <div className="section-head">
-              <h2>The all-paths map</h2>
+              <h2>{ui.mapTitle}</h2>
               <p>
-                Nearly every green card passes through the same skeleton: a{" "}
-                <strong>starting point</strong>, a{" "}
-                <strong>qualifying petition or status</strong>, sometimes a{" "}
-                <strong>queue for a visa number</strong>, then one of two final
-                doors. Tap any lane to focus on that route.
+                {ui.mapIntroBefore} <strong>{ui.mapIntroStart}</strong>
+                {ui.mapIntroMid} <strong>{ui.mapIntroPetition}</strong>
+                {ui.mapIntroQueueLead} <strong>{ui.mapIntroQueue}</strong>
+                {ui.mapIntroEnd}
               </p>
             </div>
             <div className="map-head" aria-hidden="true">
-              <span>Route</span>
-              <span>Start</span>
-              <span>Petition / status</span>
-              <span>Queue</span>
-              <span>Final door</span>
-              <span>Result</span>
+              <span>{ui.colRoute}</span>
+              <span>{ui.colStart}</span>
+              <span>{ui.colPetition}</span>
+              <span>{ui.colQueue}</span>
+              <span>{ui.colFinalDoor}</span>
+              <span>{ui.colResult}</span>
             </div>
             <div id="lanes">
-              {ROUTES.map((r) => (
+              {routes.map((r) => (
                 <button
                   key={r.id}
                   className="lane"
                   type="button"
-                  aria-label={`Focus on route: ${r.name}`}
+                  aria-label={t(ui.focusRoute, { name: r.name })}
                   onClick={() => openRouteInMyPath(r.id)}
                 >
                   <span className="route-name">
@@ -644,12 +641,12 @@ export default function MyGreenPathApp() {
                       <small>{r.who}</small>
                     </span>
                   </span>
-                  {STAGES.map((stage, i) => (
+                  {stages.map((stage, i) => (
                     <span key={stage} className="cell" data-stage={stage}>
                       <b>{r.lane[i]}</b>
                     </span>
                   ))}
-                  <span className="cell final" data-stage="Result">
+                  <span className="cell final" data-stage={ui.colResult}>
                     {r.lane[4]}
                   </span>
                   <span className="lane-chain">
@@ -661,7 +658,8 @@ export default function MyGreenPathApp() {
                     ))}
                   </span>
                   <span className="lane-meta">
-                    <b>Queue:</b> {r.queue} · <b>First card:</b> {r.conditional}
+                    <b>{ui.queueLabel}:</b> {r.queue} · <b>{ui.firstCardLabel}:</b>{" "}
+                    {r.conditional}
                   </span>
                 </button>
               ))}
@@ -670,27 +668,22 @@ export default function MyGreenPathApp() {
 
           <section id="compare">
             <div className="section-head">
-              <h2>Compare the routes side by side</h2>
-              <p>
-                The honest differences: who must sponsor you, whether a numerical
-                cap creates a queue, what actually drives the total time, and
-                whether your first card is conditional. Tap a route name to open
-                it in My Path.
-              </p>
+              <h2>{ui.compareTitle}</h2>
+              <p>{ui.compareIntro}</p>
             </div>
             <div className="table-wrap">
               <table id="compareTable">
                 <thead>
                   <tr>
-                    <th>Route</th>
-                    <th>Sponsor needed</th>
-                    <th>Cap / queue</th>
-                    <th>What drives total time</th>
-                    <th>First card</th>
+                    <th>{ui.colRoute}</th>
+                    <th>{ui.sponsorNeeded}</th>
+                    <th>{ui.capQueue}</th>
+                    <th>{ui.drivesTime}</th>
+                    <th>{ui.firstCard}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {ROUTES.map((r) => (
+                  {routes.map((r) => (
                     <tr key={r.id}>
                       <td>
                         <button
@@ -701,10 +694,10 @@ export default function MyGreenPathApp() {
                           {r.short}
                         </button>
                       </td>
-                      <td data-label="Sponsor needed">{r.sponsor}</td>
-                      <td data-label="Cap / queue">{r.queue}</td>
-                      <td data-label="What drives total time">{r.driver}</td>
-                      <td data-label="First card">{r.conditional}</td>
+                      <td data-label={ui.sponsorNeeded}>{r.sponsor}</td>
+                      <td data-label={ui.capQueue}>{r.queue}</td>
+                      <td data-label={ui.drivesTime}>{r.driver}</td>
+                      <td data-label={ui.firstCard}>{r.conditional}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -722,32 +715,32 @@ export default function MyGreenPathApp() {
           hidden={currentTab !== "deadlines"}
         >
           <div className="panel-head">
-            <h2>Deadlines</h2>
-            <p>
-              Every hard clock in one place. Processing times are soft — these are
-              not, and missing one can close a route permanently.
-            </p>
-            <nav className="subnav" aria-label="Deadlines sections">
-              <a href="#clocks">Hard deadlines</a>
-              <a href="#sources">Official sources</a>
+            <h2>{ui.deadlinesTitle}</h2>
+            <p>{ui.deadlinesIntro}</p>
+            <nav className="subnav" aria-label={ui.deadlinesSections}>
+              <a href="#clocks">{ui.hardDeadlines}</a>
+              <a href="#sources">{ui.officialSources}</a>
             </nav>
           </div>
           <section id="clocks">
             <div className="grid3" id="clockGrid">
-              {CLOCKS.map((c, i) => {
+              {clocks.map((c, i) => {
                 const r = routeById(CLOCK_ROUTES[i]);
                 return (
-                  <div className="mini" key={c[1]}>
+                  <div className="mini" key={`${c[1]}-${i}`}>
                     <div className="big">{c[0]}</div>
                     <h3>{c[1]}</h3>
                     <p>{c[2]}</p>
                     <button
                       className="clock-open"
                       type="button"
-                      aria-label={`Open ${r.short} in My Path (${c[1]})`}
+                      aria-label={t(ui.openInMyPathAria, {
+                        route: r.short,
+                        clock: c[1],
+                      })}
                       onClick={() => openRouteInMyPath(r.id)}
                     >
-                      Open {r.short} in My Path →
+                      {t(ui.openInMyPath, { route: r.short })}
                     </button>
                   </div>
                 );
@@ -755,7 +748,7 @@ export default function MyGreenPathApp() {
             </div>
           </section>
           <footer className="sources" id="sources">
-            <h3>Official sources — verify before you file</h3>
+            <h3>{ui.sourcesTitle}</h3>
             <ul>
               <li>
                 <a
@@ -763,9 +756,9 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  USCIS — Green Card Eligibility Categories
+                  {ui.sourceEligibility}
                 </a>{" "}
-                (the master list every route here comes from)
+                {ui.sourceEligibilityNote}
               </li>
               <li>
                 <a
@@ -773,7 +766,7 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  USCIS — Permanent Workers (EB-1 to EB-5)
+                  {ui.sourceWorkers}
                 </a>
               </li>
               <li>
@@ -782,7 +775,7 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  USCIS — EB-5 Immigrant Investor Process
+                  {ui.sourceEb5}
                 </a>
               </li>
               <li>
@@ -791,7 +784,7 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  USCIS — Green Card for Fiancé(e) of a U.S. Citizen (K-1)
+                  {ui.sourceK1}
                 </a>{" "}
                 ·{" "}
                 <a
@@ -799,7 +792,7 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Form I-751, Remove Conditions
+                  {ui.sourceI751}
                 </a>
               </li>
               <li>
@@ -808,7 +801,7 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  USCIS — Obtaining Asylum in the United States
+                  {ui.sourceAsylum}
                 </a>
               </li>
               <li>
@@ -817,7 +810,7 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  DHS Study in the States — STEM OPT Extension
+                  {ui.sourceStem}
                 </a>{" "}
                 ·{" "}
                 <a
@@ -825,7 +818,7 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Applying for Practical Training (OPT)
+                  {ui.sourceOpt}
                 </a>
               </li>
               <li>
@@ -834,7 +827,7 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  State Department — Diversity Visa Instructions
+                  {ui.sourceDv}
                 </a>
               </li>
               <li>
@@ -843,19 +836,11 @@ export default function MyGreenPathApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  USCIS — When to File Adjustment of Status (Visa Bulletin charts)
+                  {ui.sourceVisaBulletin}
                 </a>
               </li>
             </ul>
-            <p className="fine">
-              MyGreenPath is a prototype for education and product exploration. It
-              simplifies a legal system with many exceptions — inadmissibility
-              grounds, waivers, country-specific queues, and status-specific rules
-              can change any route. Nothing here is legal advice or creates an
-              attorney–client relationship. Fees are deliberately omitted because
-              they change; check the current USCIS fee schedule for your form
-              edition before filing.
-            </p>
+            <p className="fine">{ui.sourcesFine}</p>
           </footer>
         </div>
 
@@ -868,21 +853,17 @@ export default function MyGreenPathApp() {
           hidden={currentTab !== "finder"}
         >
           <div className="panel-head">
-            <h2>Find your path</h2>
-            <p>
-              Answer what applies — most people qualify for more than one route,
-              and running two in parallel is often the smart play. This is a
-              starting point for research, not an eligibility determination.
-            </p>
-            <nav className="subnav" aria-label="Finder sections">
-              <a href="#finder">Route finder</a>
-              <a href="#concepts">Key concepts</a>
+            <h2>{ui.finderTitle}</h2>
+            <p>{ui.finderIntro}</p>
+            <nav className="subnav" aria-label={ui.finderSections}>
+              <a href="#finder">{ui.routeFinder}</a>
+              <a href="#concepts">{ui.keyConcepts}</a>
             </nav>
           </div>
           <section id="finder">
             <div className="finder-grid">
               <div className="card" id="quiz">
-                {QUESTIONS.map((item, qi) => (
+                {questions.map((item, qi) => (
                   <div className="q" key={item.q}>
                     <p>
                       {qi + 1}. {item.q}
@@ -890,7 +871,7 @@ export default function MyGreenPathApp() {
                     <div className="opts">
                       {item.opts.map((opt, oi) => (
                         <button
-                          key={opt[0]}
+                          key={opt}
                           type="button"
                           aria-pressed={answers[qi] === oi}
                           onClick={() =>
@@ -901,7 +882,7 @@ export default function MyGreenPathApp() {
                             })
                           }
                         >
-                          {opt[0]}
+                          {opt}
                         </button>
                       ))}
                     </div>
@@ -911,46 +892,41 @@ export default function MyGreenPathApp() {
               <div className="card" id="quizResult" aria-live="polite">
                 {!ranked.answered ? (
                   <>
-                    <h3>Your likely routes</h3>
+                    <h3>{ui.likelyRoutes}</h3>
                     <p style={{ color: "var(--muted)", marginTop: 8 }}>
-                      Answer a question or two and matching routes will appear
-                      here, ranked. Running two routes in parallel is common and
-                      usually allowed.
+                      {ui.likelyEmpty}
                     </p>
                   </>
                 ) : !ranked.rankedIds.length ? (
                   <>
-                    <h3>No clear match yet</h3>
+                    <h3>{ui.noMatchTitle}</h3>
                     <p style={{ color: "var(--muted)", marginTop: 8 }}>
-                      Based on these answers, no route lights up strongly. The DV
-                      lottery (if your birth country qualifies) and building toward
-                      an employment or self-petition record are the usual long
-                      games — explore the map above.
+                      {ui.noMatchBody}
                     </p>
                   </>
                 ) : (
                   <>
-                    <h3>Your likely routes</h3>
+                    <h3>{ui.likelyRoutes}</h3>
                     <p className="small" style={{ margin: "6px 0 14px" }}>
-                      Ranked by your answers — not an eligibility ruling.
+                      {ui.rankedNote}
                     </p>
                     {ranked.rankedIds.map((id, idx) => {
                       const r = routeById(id);
                       return (
                         <div className="rec" key={id}>
                           <span className="match">
-                            {idx === 0 ? "Strongest match" : "Also possible"}
+                            {idx === 0 ? ui.strongestMatch : ui.alsoPossible}
                           </span>
                           <h4>{r.name}</h4>
-                          <p>{r.summary.split(". ")[0]}.</p>
+                          <p>{firstSentence(r.summary)}</p>
                           <p style={{ marginTop: 6 }}>
-                            <strong>Queue:</strong> {r.queue}
+                            <strong>{ui.queueLabel}:</strong> {r.queue}
                           </p>
                           <button
                             type="button"
                             onClick={() => openRouteInMyPath(id)}
                           >
-                            Focus on this route
+                            {ui.focusThisRoute}
                           </button>
                         </div>
                       );
@@ -963,10 +939,10 @@ export default function MyGreenPathApp() {
 
           <section id="concepts">
             <div className="section-head">
-              <h2>Six concepts that explain the whole graph</h2>
+              <h2>{ui.conceptsTitle}</h2>
             </div>
             <div className="grid2" id="conceptGrid">
-              {CONCEPTS.map((c) => (
+              {concepts.map((c) => (
                 <div className="mini" key={c[0]}>
                   <h3>{c[0]}</h3>
                   <p>{c[1]}</p>

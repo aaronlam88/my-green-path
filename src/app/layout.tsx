@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import AdSenseScript from "@/components/AdSenseScript";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { LOCALE_STORAGE_KEY } from "@/i18n/config";
 import { ADSENSE_CLIENT, hasAdSenseClient } from "@/lib/ads";
 import "./globals.css";
 
 const publicSans = Public_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-public-sans",
   display: "swap",
 });
 
 const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   weight: ["600", "700"],
   variable: "--font-source-serif",
   display: "swap",
@@ -64,8 +66,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable}`}>
+    <html
+      lang="en"
+      className={`${publicSans.variable} ${sourceSerif.variable}`}
+      suppressHydrationWarning
+    >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var l=localStorage.getItem(${JSON.stringify(LOCALE_STORAGE_KEY)});if(!l){var n=(navigator.language||"").toLowerCase();l=n.indexOf("zh")===0?"zh":n.indexOf("vi")===0?"vi":"en"}document.documentElement.lang=l==="zh"?"zh-Hans":l}catch(e){}`,
+          }}
+        />
         {hasAdSenseClient() ? (
           <>
             <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
@@ -78,8 +89,10 @@ export default function RootLayout({
         ) : null}
       </head>
       <body>
-        <AdSenseScript />
-        {children}
+        <LocaleProvider>
+          <AdSenseScript />
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   );
