@@ -54,6 +54,14 @@ html[lang^="zh"] body,html[lang^="zh"] button,html[lang^="zh"] select,html[lang^
   font-family:var(--font-public-sans),"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
 html[lang^="zh"] h1,html[lang^="zh"] h2,html[lang^="zh"] h3{
   font-family:var(--font-source-serif),"Songti SC","Noto Serif SC","Source Han Serif SC",serif}
+html[lang^="ja"] body,html[lang^="ja"] button,html[lang^="ja"] select,html[lang^="ja"] input{
+  font-family:var(--font-public-sans),"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif}
+html[lang^="ja"] h1,html[lang^="ja"] h2,html[lang^="ja"] h3{
+  font-family:var(--font-source-serif),"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif}
+html[lang^="ko"] body,html[lang^="ko"] button,html[lang^="ko"] select,html[lang^="ko"] input{
+  font-family:var(--font-public-sans),"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+html[lang^="ko"] h1,html[lang^="ko"] h2,html[lang^="ko"] h3{
+  font-family:var(--font-source-serif),"Apple SD Gothic Neo","Noto Serif KR","Nanum Myeongjo",serif}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ---------- sticky top chrome: ad + compact brand bar ---------- */
