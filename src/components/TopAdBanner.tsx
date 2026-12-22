@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Capacitor } from "@capacitor/core";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
   ADSENSE_CLIENT,
@@ -46,8 +47,15 @@ function lockBannerHeight(aside: HTMLElement) {
 export default function TopAdBanner() {
   const pushed = useRef(false);
   const asideRef = useRef<HTMLElement>(null);
-  const showUnit = adsEnabled();
+  const [nativeApp, setNativeApp] = useState(false);
+  const showUnit = adsEnabled() && !nativeApp;
   const { ui } = useLocale();
+
+  useEffect(() => {
+    const native = Capacitor.isNativePlatform();
+    setNativeApp(native);
+    if (native) document.documentElement.dataset.nativeApp = "1";
+  }, []);
 
   useEffect(() => {
     if (!showUnit || pushed.current) return;
@@ -81,6 +89,8 @@ export default function TopAdBanner() {
       window.removeEventListener("resize", lock);
     };
   }, [showUnit]);
+
+  if (nativeApp) return null;
 
   return (
     <aside ref={asideRef} className="top-ad" aria-label={ui.adAria}>

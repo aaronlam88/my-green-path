@@ -61,7 +61,7 @@ NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-xxxxxxxxxxxxxxxx
 NEXT_PUBLIC_ADSENSE_SLOT_TOP=xxxxxxxxxx
 ```
 
-The publisher id and top Display slot are already set for `mygreenpath.app`. Override them with the env vars above if needed, then redeploy. This is a static export, so those values are baked in at build time. Without a client or slot, a labeled placeholder keeps the layout stable. For native store builds, prefer AdMob via a Capacitor plugin.
+The publisher id and top Display slot are already set for `mygreenpath.app`. Override them with the env vars above if needed, then redeploy. This is a static export, so those values are baked in at build time. Without a client or slot, a labeled placeholder keeps the layout stable. The iOS app uses AdMob instead: app `ca-app-pub-4789662330589912~1765016849`, banner `ca-app-pub-4789662330589912/9216131451`. The Android app uses AdMob app `ca-app-pub-4789662330589912~3803509323` and banner `ca-app-pub-4789662330589912/8908175541`. Debug, simulator, and emulator builds request Google's test banner so the AdMob account is not charged.
 
 ## Project layout
 
