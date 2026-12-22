@@ -1,8 +1,8 @@
 import Script from "next/script";
-import { ADSENSE_CLIENT, adsEnabled } from "@/lib/ads";
+import { ADSENSE_CLIENT, hasAdSenseClient } from "@/lib/ads";
 
 export default function AdSenseScript() {
-  if (!adsEnabled()) return null;
+  if (!hasAdSenseClient()) return null;
   return (
     <Script
       id="adsense"
