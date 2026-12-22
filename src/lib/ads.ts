@@ -1,6 +1,7 @@
 export const ADSENSE_CLIENT =
   process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "ca-pub-4789662330589912";
-export const ADSENSE_SLOT_TOP = process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP ?? "";
+export const ADSENSE_SLOT_TOP =
+  process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP ?? "4706040804";
 
 /** Script + site verification — needs publisher id only. */
 export function hasAdSenseClient() {

@@ -61,7 +61,7 @@ NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-xxxxxxxxxxxxxxxx
 NEXT_PUBLIC_ADSENSE_SLOT_TOP=xxxxxxxxxx
 ```
 
-Also set the same vars in Vercel → Project → Environment Variables, then redeploy. Without them, a labeled placeholder keeps the layout stable. For native store builds, prefer AdMob via a Capacitor plugin.
+The publisher id and top Display slot are already set for `mygreenpath.app`. Override them with the env vars above if needed, then redeploy. This is a static export, so those values are baked in at build time. Without a client or slot, a labeled placeholder keeps the layout stable. For native store builds, prefer AdMob via a Capacitor plugin.
 
 ## Project layout
 
