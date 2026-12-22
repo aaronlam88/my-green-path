@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MyGreenPath">
+  <rect width="64" height="64" fill="#0C5B3E"/>
+  <path d="M18 46 C18 36 28 36 32 32 C36 28 46 28 46 18" fill="none" stroke="#E8F7EE" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="18" cy="46" r="7.5" fill="#0C5B3E" stroke="#E8F7EE" stroke-width="4"/>
+  <circle cx="46" cy="18" r="7.5" fill="#E8F7EE"/>
+  <circle cx="46" cy="18" r="3.2" fill="#0C5B3E"/>
+</svg>

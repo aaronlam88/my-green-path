@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="MyGreenPath">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A2E23"/>
+      <stop offset="0.55" stop-color="#0C5B3E"/>
+      <stop offset="1" stop-color="#12805A"/>
+    </linearGradient>
+    <linearGradient id="path" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#9FE3C0"/>
+      <stop offset="1" stop-color="#E8F7EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="360" fill="none" stroke="#9FE3C0" stroke-opacity="0.18" stroke-width="28"/>
+  <path d="M292 704 C292 560 430 560 512 512 C594 464 732 464 732 320" fill="none" stroke="url(#path)" stroke-width="72" stroke-linecap="round"/>
+  <circle cx="292" cy="704" r="78" fill="#0C5B3E" stroke="#E8F7EE" stroke-width="28"/>
+  <circle cx="732" cy="320" r="78" fill="#E8F7EE"/>
+  <circle cx="732" cy="320" r="34" fill="#0C5B3E"/>
+  <circle cx="512" cy="512" r="28" fill="#9FE3C0"/>
+</svg>
