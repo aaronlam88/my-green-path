@@ -18,6 +18,7 @@ Web-first green-card navigation, planning, checklist, and deadline app for inter
 - Hard-deadline center with official source links
 - Route finder quiz (starting point for research, not an eligibility ruling)
 - Adaptive layout for desktop, tablet, and phone (Capacitor-friendly safe areas)
+- English, Simplified Chinese, and Vietnamese, with a saved language picker
 - Optional top AdSense banner slot
 
 ## Develop
@@ -70,10 +71,23 @@ Also set the same vars in Vercel → Project → Environment Variables, then red
 | `resources/` | Capacitor source icon (1024×1024) |
 | `src/components` | UI (tabs, explorer, finder, deadlines, ads) |
 | `src/data` | Route graph, clocks, finder questions |
+| `src/i18n` | UI copy, translations, language picker |
 | `prototype/` | Original single-file HTML prototype |
 | `BUILD_SPEC.md` | Production product / build specification |
 | `LICENSE` | MIT License |
 | `.env.example` | AdSense env var template |
+
+## Languages
+
+The planner ships in English, Simplified Chinese (`中文`), and Vietnamese (`Tiếng Việt`). The picker sits in the top bar. The choice is stored in the browser (`mgp-locale`); a first visit follows the device language when it is Chinese or Vietnamese.
+
+English in `src/data` stays the structural source of truth (route ids, colors, finder scores). A new language needs:
+
+1. An entry in `LOCALES` in `src/i18n/config.ts`, plus detection in `detectLocale`
+2. `src/i18n/ui/<id>.ts` and `src/i18n/content/<id>.ts`
+3. Registration of both dictionaries in `src/i18n/LocaleProvider.tsx`
+
+Keep form numbers such as I-485 and I-140 in Latin script. Chinese uses system CJK fonts; Public Sans and Source Serif 4 include the Vietnamese subset.
 
 ## Notes
 

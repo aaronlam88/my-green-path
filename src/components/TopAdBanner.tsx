@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
 import {
   ADSENSE_CLIENT,
   ADSENSE_SLOT_TOP,
@@ -17,6 +18,7 @@ declare global {
 export default function TopAdBanner() {
   const pushed = useRef(false);
   const showUnit = adsEnabled();
+  const { ui } = useLocale();
 
   useEffect(() => {
     if (!showUnit || pushed.current) return;
@@ -30,7 +32,7 @@ export default function TopAdBanner() {
   }, [showUnit]);
 
   return (
-    <aside className="top-ad" aria-label="Advertisement">
+    <aside className="top-ad" aria-label={ui.adAria}>
       <div className="top-ad-inner">
         {showUnit ? (
           <ins
@@ -43,11 +45,9 @@ export default function TopAdBanner() {
           />
         ) : (
           <div className="top-ad-placeholder">
-            <span className="top-ad-label">Ad</span>
+            <span className="top-ad-label">{ui.adLabel}</span>
             <span className="top-ad-copy">
-              {hasAdSenseClient()
-                ? "AdSense connected — create a Display ad unit and set NEXT_PUBLIC_ADSENSE_SLOT_TOP to show ads here"
-                : "Top banner — set NEXT_PUBLIC_ADSENSE_CLIENT to connect AdSense"}
+              {hasAdSenseClient() ? ui.adConnected : ui.adDisconnected}
             </span>
           </div>
         )}
