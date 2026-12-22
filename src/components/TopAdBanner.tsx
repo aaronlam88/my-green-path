@@ -15,8 +15,37 @@ declare global {
   }
 }
 
+function lockBannerHeight(aside: HTMLElement) {
+  const adHeight = getComputedStyle(document.documentElement)
+    .getPropertyValue("--ad-h")
+    .trim();
+  const safeTop = getComputedStyle(document.documentElement)
+    .getPropertyValue("--safe-t")
+    .trim();
+  const bannerHeight = `calc(${safeTop || "0px"} + ${adHeight || "90px"})`;
+  aside.style.setProperty("height", bannerHeight, "important");
+  aside.style.setProperty("max-height", bannerHeight, "important");
+  aside.style.setProperty("overflow", "hidden", "important");
+
+  const inner = aside.querySelector<HTMLElement>(".top-ad-inner");
+  if (inner) {
+    inner.style.setProperty("height", adHeight || "90px", "important");
+    inner.style.setProperty("max-height", adHeight || "90px", "important");
+    inner.style.setProperty("overflow", "hidden", "important");
+  }
+
+  const unit = aside.querySelector<HTMLElement>("ins.adsbygoogle");
+  if (unit) {
+    unit.style.setProperty("display", "block", "important");
+    unit.style.setProperty("height", "100%", "important");
+    unit.style.setProperty("max-height", "100%", "important");
+    unit.style.setProperty("overflow", "hidden", "important");
+  }
+}
+
 export default function TopAdBanner() {
   const pushed = useRef(false);
+  const asideRef = useRef<HTMLElement>(null);
   const showUnit = adsEnabled();
   const { ui } = useLocale();
 
@@ -31,8 +60,30 @@ export default function TopAdBanner() {
     }
   }, [showUnit]);
 
+  useEffect(() => {
+    const aside = asideRef.current;
+    if (!showUnit || !aside) return;
+
+    const observer = new MutationObserver(() => lock());
+    const lock = () => {
+      observer.disconnect();
+      lockBannerHeight(aside);
+      observer.observe(aside, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ["style", "data-ad-status"],
+      });
+    };
+    lock();
+    window.addEventListener("resize", lock);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", lock);
+    };
+  }, [showUnit]);
+
   return (
-    <aside className="top-ad" aria-label={ui.adAria}>
+    <aside ref={asideRef} className="top-ad" aria-label={ui.adAria}>
       <div className="top-ad-inner">
         {showUnit ? (
           <ins
