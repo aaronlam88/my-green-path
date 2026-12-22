@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ADSENSE_CLIENT, ADSENSE_SLOT_TOP, adsEnabled } from "@/lib/ads";
+import {
+  ADSENSE_CLIENT,
+  ADSENSE_SLOT_TOP,
+  adsEnabled,
+  hasAdSenseClient,
+} from "@/lib/ads";
 
 declare global {
   interface Window {
@@ -11,10 +16,10 @@ declare global {
 
 export default function TopAdBanner() {
   const pushed = useRef(false);
-  const enabled = adsEnabled();
+  const showUnit = adsEnabled();
 
   useEffect(() => {
-    if (!enabled || pushed.current) return;
+    if (!showUnit || pushed.current) return;
     try {
       window.adsbygoogle = window.adsbygoogle || [];
       window.adsbygoogle.push({});
@@ -22,12 +27,12 @@ export default function TopAdBanner() {
     } catch {
       /* Ad blockers / missing script */
     }
-  }, [enabled]);
+  }, [showUnit]);
 
   return (
     <aside className="top-ad" aria-label="Advertisement">
       <div className="top-ad-inner">
-        {enabled ? (
+        {showUnit ? (
           <ins
             className="adsbygoogle"
             style={{ display: "block" }}
@@ -40,9 +45,9 @@ export default function TopAdBanner() {
           <div className="top-ad-placeholder">
             <span className="top-ad-label">Ad</span>
             <span className="top-ad-copy">
-              Top banner — set{" "}
-              <code>NEXT_PUBLIC_ADSENSE_CLIENT</code> and{" "}
-              <code>NEXT_PUBLIC_ADSENSE_SLOT_TOP</code> to go live
+              {hasAdSenseClient()
+                ? "AdSense connected — create a Display ad unit and set NEXT_PUBLIC_ADSENSE_SLOT_TOP to show ads here"
+                : "Top banner — set NEXT_PUBLIC_ADSENSE_CLIENT to connect AdSense"}
             </span>
           </div>
         )}

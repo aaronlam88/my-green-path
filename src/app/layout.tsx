@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import AdSenseScript from "@/components/AdSenseScript";
+import { ADSENSE_CLIENT, hasAdSenseClient } from "@/lib/ads";
 import "./globals.css";
 
 const publicSans = Public_Sans({
@@ -18,14 +19,23 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mygreenpath.app"),
   title: "MyGreenPath: Green Card Planner",
   description:
     "MyGreenPath — see every route to a green card, and every deadline on the way.",
+  alternates: { canonical: "/" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "MyGreenPath",
   },
+  ...(hasAdSenseClient()
+    ? {
+        other: {
+          "google-adsense-account": ADSENSE_CLIENT,
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {

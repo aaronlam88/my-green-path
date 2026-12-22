@@ -9,7 +9,7 @@
 **Future platforms:** iOS and Android using the same API, graph content, rules, and deadline engine
 **Tagline:** See every route to a green card — and every deadline on the way.  
 **App-store title:** MyGreenPath: Green Card Planner  
-**Preferred domains to register:** `mygreenpath.app` and `getmygreenpath.com` (RDAP check Dec 20, 2026 found no registration record; confirm registrar price/availability before purchase). `mygreenpath.com` was already registered.  
+**Primary domain:** `mygreenpath.app` (registered on Vercel, Dec 21, 2026; linked to production). Optional secondary: `getmygreenpath.com`. `mygreenpath.com` was already registered by a third party.  
 **Naming caution:** An unrelated MyGreenPath finance app already exists, so use the green-card subtitle consistently and complete trademark clearance before public launch.
 
 > Give this entire file to the building agent. The agent must implement the product from this specification, create seed data from the graph/state/form tables in this file, and verify time-sensitive immigration details against official sources before marking content as published.

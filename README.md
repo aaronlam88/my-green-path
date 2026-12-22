@@ -4,6 +4,8 @@ See every route to a green card — and every deadline on the way.
 
 Web-first green-card navigation, planning, checklist, and deadline app for international students and other applicants. Built with **Next.js** + **React**, deployable free on **Vercel**, and ready for **Capacitor** (iOS / Android).
 
+**Live:** [https://mygreenpath.app](https://mygreenpath.app)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > Educational planning tool — not legal advice. Confirm deadlines and forms on official USCIS / State Department / DOL sources before filing.
@@ -48,14 +50,14 @@ npm run cap:android
 
 ## Top ads (AdSense)
 
-A top banner slot is always reserved. Copy `.env.example` → `.env.local` and set:
+Add **`mygreenpath.app`** under AdSense → **Sites** (not the `*.vercel.app` URL). Copy `.env.example` → `.env.local` and set:
 
 ```bash
 NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-xxxxxxxxxxxxxxxx
 NEXT_PUBLIC_ADSENSE_SLOT_TOP=xxxxxxxxxx
 ```
 
-Without those vars, a labeled placeholder keeps the layout stable. For native store builds, prefer AdMob via a Capacitor plugin.
+Also set the same vars in Vercel → Project → Environment Variables, then redeploy. Without them, a labeled placeholder keeps the layout stable. For native store builds, prefer AdMob via a Capacitor plugin.
 
 ## Project layout
 
