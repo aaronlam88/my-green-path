@@ -43,10 +43,13 @@ Or import this repo in the Vercel dashboard. Build command: `next build` (static
 npm run cap:sync
 npx cap add ios      # once — macOS + Xcode
 npx cap add android # once — Android Studio
+npm run cap:icons    # generate iOS/Android icons from resources/icon.png
 npm run cap:ios
 # or
 npm run cap:android
 ```
+
+The same mark is the website favicon (`src/app/icon.png`, `public/icon.svg`) and the mobile home-screen icon (`resources/icon.png`, 1024×1024).
 
 ## Top ads (AdSense)
 
@@ -64,6 +67,7 @@ Also set the same vars in Vercel → Project → Environment Variables, then red
 | Path | Purpose |
 |------|---------|
 | `src/app` | Next.js App Router entry + global styles |
+| `resources/` | Capacitor source icon (1024×1024) |
 | `src/components` | UI (tabs, explorer, finder, deadlines, ads) |
 | `src/data` | Route graph, clocks, finder questions |
 | `prototype/` | Original single-file HTML prototype |

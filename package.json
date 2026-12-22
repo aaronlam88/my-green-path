@@ -9,7 +9,8 @@
     "lint": "eslint",
     "cap:sync": "npm run build && npx cap sync",
     "cap:ios": "npx cap open ios",
-    "cap:android": "npx cap open android"
+    "cap:android": "npx cap open android",
+    "cap:icons": "npx @capacitor/assets generate --ios --android --iconBackgroundColor '#0c5b3e' --iconBackgroundColorDark '#0d1511' --splashBackgroundColor '#0c5b3e' --splashBackgroundColorDark '#0d1511'"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
