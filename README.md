@@ -18,7 +18,7 @@ Web-first green-card navigation, planning, checklist, and deadline app for inter
 - Hard-deadline center with official source links
 - Route finder quiz (starting point for research, not an eligibility ruling)
 - Adaptive layout for desktop, tablet, and phone (Capacitor-friendly safe areas)
-- English, Simplified Chinese, and Vietnamese, with a saved language picker
+- English, Simplified Chinese, Vietnamese, Spanish, Japanese, and Korean, with a saved language picker
 - Optional top AdSense banner slot
 
 ## Develop
@@ -79,7 +79,7 @@ Also set the same vars in Vercel → Project → Environment Variables, then red
 
 ## Languages
 
-The planner ships in English, Simplified Chinese (`中文`), and Vietnamese (`Tiếng Việt`). The picker sits in the top bar. The choice is stored in the browser (`mgp-locale`); a first visit follows the device language when it is Chinese or Vietnamese.
+The planner ships in English, Simplified Chinese (`中文`), Vietnamese (`Tiếng Việt`), Spanish (`Español`), Japanese (`日本語`), and Korean (`한국어`). The picker sits in the top bar. The choice is stored in the browser (`mgp-locale`); a first visit follows the device language when it matches one of those locales.
 
 English in `src/data` stays the structural source of truth (route ids, colors, finder scores). A new language needs:
 
@@ -87,7 +87,7 @@ English in `src/data` stays the structural source of truth (route ids, colors, f
 2. `src/i18n/ui/<id>.ts` and `src/i18n/content/<id>.ts`
 3. Registration of both dictionaries in `src/i18n/LocaleProvider.tsx`
 
-Keep form numbers such as I-485 and I-140 in Latin script. Chinese uses system CJK fonts; Public Sans and Source Serif 4 include the Vietnamese subset.
+Keep form numbers such as I-485 and I-140 in Latin script. Chinese, Japanese, and Korean use system CJK fonts; Public Sans and Source Serif 4 include the Vietnamese and Spanish Latin subsets.
 
 ## Notes
 

@@ -74,7 +74,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var l=localStorage.getItem(${JSON.stringify(LOCALE_STORAGE_KEY)});if(!l){var n=(navigator.language||"").toLowerCase();l=n.indexOf("zh")===0?"zh":n.indexOf("vi")===0?"vi":"en"}document.documentElement.lang=l==="zh"?"zh-Hans":l}catch(e){}`,
+            __html: `try{var l=localStorage.getItem(${JSON.stringify(LOCALE_STORAGE_KEY)});if(!l){var n=(navigator.language||"").toLowerCase();l=n.indexOf("zh")===0?"zh":n.indexOf("vi")===0?"vi":n.indexOf("es")===0?"es":n.indexOf("ja")===0?"ja":n.indexOf("ko")===0?"ko":"en"}document.documentElement.lang=l==="zh"?"zh-Hans":l}catch(e){}`,
           }}
         />
         {hasAdSenseClient() ? (

@@ -29,8 +29,14 @@ import {
 import type { ContentCopy } from "./content";
 import type { UiMessages } from "./ui";
 import { enUi } from "./ui/en";
+import { esUi } from "./ui/es";
+import { jaUi } from "./ui/ja";
+import { koUi } from "./ui/ko";
 import { viUi } from "./ui/vi";
 import { zhUi } from "./ui/zh";
+import { esContent } from "./content/es";
+import { jaContent } from "./content/ja";
+import { koContent } from "./content/ko";
 import { viContent } from "./content/vi";
 import { zhContent } from "./content/zh";
 
@@ -52,6 +58,9 @@ const UI: Record<LocaleId, UiMessages> = {
   en: enUi,
   zh: zhUi,
   vi: viUi,
+  es: esUi,
+  ja: jaUi,
+  ko: koUi,
 };
 
 function englishContent(): ContentCopy {
@@ -95,6 +104,9 @@ const CONTENT: Record<LocaleId, ContentCopy> = {
   en: englishContent(),
   zh: zhContent,
   vi: viContent,
+  es: esContent,
+  ja: jaContent,
+  ko: koContent,
 };
 
 function localizeRoutes(content: ContentCopy): Route[] {
