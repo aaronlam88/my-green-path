@@ -139,4 +139,9 @@ export const enUi: UiMessages = {
     "AdSense connected — create a Display ad unit and set NEXT_PUBLIC_ADSENSE_SLOT_TOP to show ads here",
   adDisconnected:
     "Top banner — set NEXT_PUBLIC_ADSENSE_CLIENT to connect AdSense",
+  footerPrivacy: "Privacy",
+  footerAbout: "About",
+  footerContact: "Contact",
+  footerFeedback: "Feedback",
+  footerNav: "Site links",
 };

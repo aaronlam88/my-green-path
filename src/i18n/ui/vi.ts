@@ -139,4 +139,9 @@ export const viUi: UiMessages = {
     "AdSense đã kết nối — hãy tạo đơn vị quảng cáo Display và đặt NEXT_PUBLIC_ADSENSE_SLOT_TOP để hiện quảng cáo tại đây",
   adDisconnected:
     "Biểu ngữ trên cùng — đặt NEXT_PUBLIC_ADSENSE_CLIENT để kết nối AdSense",
+  footerPrivacy: "Quyền riêng tư",
+  footerAbout: "Giới thiệu",
+  footerContact: "Liên hệ",
+  footerFeedback: "Phản hồi",
+  footerNav: "Liên kết trang",
 };

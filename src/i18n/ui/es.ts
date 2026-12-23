@@ -139,4 +139,9 @@ export const esUi: UiMessages = {
     "AdSense conectado — cree una unidad de anuncio Display y configure NEXT_PUBLIC_ADSENSE_SLOT_TOP para mostrar anuncios aquí",
   adDisconnected:
     "Banner superior — configure NEXT_PUBLIC_ADSENSE_CLIENT para conectar AdSense",
+  footerPrivacy: "Privacidad",
+  footerAbout: "Acerca de",
+  footerContact: "Contacto",
+  footerFeedback: "Comentarios",
+  footerNav: "Enlaces del sitio",
 };
