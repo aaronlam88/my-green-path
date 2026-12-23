@@ -119,4 +119,9 @@ export type UiMessages = {
   adAria: string;
   adConnected: string;
   adDisconnected: string;
+  footerPrivacy: string;
+  footerAbout: string;
+  footerContact: string;
+  footerFeedback: string;
+  footerNav: string;
 };

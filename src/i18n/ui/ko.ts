@@ -137,4 +137,9 @@ export const koUi: UiMessages = {
     "AdSense 연결됨 — Display 광고 단위를 만들고 NEXT_PUBLIC_ADSENSE_SLOT_TOP을 설정하면 여기에 광고가 나옵니다",
   adDisconnected:
     "상단 배너 — NEXT_PUBLIC_ADSENSE_CLIENT를 설정해 AdSense를 연결하세요",
+  footerPrivacy: "개인정보",
+  footerAbout: "소개",
+  footerContact: "문의",
+  footerFeedback: "피드백",
+  footerNav: "사이트 링크",
 };

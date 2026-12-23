@@ -18,6 +18,7 @@ const sourceSerif = Source_Serif_4({
   weight: ["600", "700"],
   variable: "--font-source-serif",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -26,6 +27,22 @@ export const metadata: Metadata = {
   description:
     "MyGreenPath — see every route to a green card, and every deadline on the way.",
   alternates: { canonical: "/" },
+  openGraph: {
+    title: "MyGreenPath: Green Card Planner",
+    description:
+      "See every route to a green card, and every deadline on the way.",
+    url: "https://mygreenpath.app/",
+    siteName: "MyGreenPath",
+    type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "MyGreenPath" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MyGreenPath: Green Card Planner",
+    description:
+      "See every route to a green card, and every deadline on the way.",
+    images: ["/og.png"],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -78,14 +95,11 @@ export default function RootLayout({
           }}
         />
         {hasAdSenseClient() ? (
-          <>
-            <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
-            <script
-              async
-              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-              crossOrigin="anonymous"
-            />
-          </>
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+          />
         ) : null}
       </head>
       <body>

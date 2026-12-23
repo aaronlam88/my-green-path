@@ -16,6 +16,7 @@ import {
   IconSearch,
 } from "@/components/icons";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SiteFooter from "@/components/SiteFooter";
 import TopAdBanner from "@/components/TopAdBanner";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
@@ -221,7 +222,6 @@ export default function MyGreenPathApp() {
   return (
     <>
       <div className="chrome-top">
-        <TopAdBanner />
         <header className="app-topbar" aria-label={ui.appBar}>
           <div className="brand">
             MyGreenPath<small>{ui.brandSubtitle}</small>
@@ -407,6 +407,8 @@ export default function MyGreenPathApp() {
                 </span>
               </div>
             </div>
+
+            <TopAdBanner />
 
             <div className="graph-label">
               <h3 id="graphLabel">
@@ -952,6 +954,7 @@ export default function MyGreenPathApp() {
           </section>
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

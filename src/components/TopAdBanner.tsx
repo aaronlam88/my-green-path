@@ -16,38 +16,11 @@ declare global {
   }
 }
 
-function lockBannerHeight(aside: HTMLElement) {
-  const adHeight = getComputedStyle(document.documentElement)
-    .getPropertyValue("--ad-h")
-    .trim();
-  const safeTop = getComputedStyle(document.documentElement)
-    .getPropertyValue("--safe-t")
-    .trim();
-  const bannerHeight = `calc(${safeTop || "0px"} + ${adHeight || "90px"})`;
-  aside.style.setProperty("height", bannerHeight, "important");
-  aside.style.setProperty("max-height", bannerHeight, "important");
-  aside.style.setProperty("overflow", "hidden", "important");
-
-  const inner = aside.querySelector<HTMLElement>(".top-ad-inner");
-  if (inner) {
-    inner.style.setProperty("height", adHeight || "90px", "important");
-    inner.style.setProperty("max-height", adHeight || "90px", "important");
-    inner.style.setProperty("overflow", "hidden", "important");
-  }
-
-  const unit = aside.querySelector<HTMLElement>("ins.adsbygoogle");
-  if (unit) {
-    unit.style.setProperty("display", "block", "important");
-    unit.style.setProperty("height", "100%", "important");
-    unit.style.setProperty("max-height", "100%", "important");
-    unit.style.setProperty("overflow", "hidden", "important");
-  }
-}
-
 export default function TopAdBanner() {
   const pushed = useRef(false);
   const asideRef = useRef<HTMLElement>(null);
   const [nativeApp, setNativeApp] = useState(false);
+  const [fill, setFill] = useState<"pending" | "filled" | "unfilled">("pending");
   const showUnit = adsEnabled() && !nativeApp;
   const { ui } = useLocale();
 
@@ -72,28 +45,33 @@ export default function TopAdBanner() {
     const aside = asideRef.current;
     if (!showUnit || !aside) return;
 
-    const observer = new MutationObserver(() => lock());
-    const lock = () => {
-      observer.disconnect();
-      lockBannerHeight(aside);
-      observer.observe(aside, {
-        attributes: true,
-        subtree: true,
-        attributeFilter: ["style", "data-ad-status"],
-      });
+    const readFill = () => {
+      const status = aside
+        .querySelector("ins.adsbygoogle")
+        ?.getAttribute("data-ad-status");
+      if (status === "unfilled") setFill("unfilled");
+      if (status === "filled" || status === "unfill-optimized") setFill("filled");
     };
-    lock();
-    window.addEventListener("resize", lock);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", lock);
-    };
+
+    const observer = new MutationObserver(readFill);
+    observer.observe(aside, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["data-ad-status"],
+    });
+    readFill();
+    return () => observer.disconnect();
   }, [showUnit]);
 
-  if (nativeApp) return null;
+  if (nativeApp || fill === "unfilled") return null;
 
   return (
-    <aside ref={asideRef} className="top-ad" aria-label={ui.adAria}>
+    <aside
+      ref={asideRef}
+      className="top-ad"
+      data-ad-fill={fill}
+      aria-label={ui.adAria}
+    >
       <div className="top-ad-inner">
         {showUnit ? (
           <ins

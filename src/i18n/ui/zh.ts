@@ -134,4 +134,9 @@ export const zhUi: UiMessages = {
   adConnected:
     "AdSense 已连接——请创建展示广告单元并设置 NEXT_PUBLIC_ADSENSE_SLOT_TOP 以在此显示广告",
   adDisconnected: "顶部横幅——设置 NEXT_PUBLIC_ADSENSE_CLIENT 以连接 AdSense",
+  footerPrivacy: "隐私",
+  footerAbout: "关于",
+  footerContact: "联系",
+  footerFeedback: "反馈",
+  footerNav: "网站链接",
 };

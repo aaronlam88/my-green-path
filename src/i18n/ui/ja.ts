@@ -137,4 +137,9 @@ export const jaUi: UiMessages = {
     "AdSense 接続済み — Display 広告ユニットを作り、NEXT_PUBLIC_ADSENSE_SLOT_TOP を設定するとここに広告が出ます",
   adDisconnected:
     "上部バナー — NEXT_PUBLIC_ADSENSE_CLIENT を設定して AdSense を接続",
+  footerPrivacy: "プライバシー",
+  footerAbout: "概要",
+  footerContact: "連絡",
+  footerFeedback: "フィードバック",
+  footerNav: "サイトリンク",
 };

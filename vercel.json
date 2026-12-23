@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.mygreenpath.app" }],
+      "destination": "https://mygreenpath.app/:path*",
+      "permanent": true
+    }
+  ]
+}
