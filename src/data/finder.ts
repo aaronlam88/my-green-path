@@ -95,7 +95,7 @@ export const QUESTIONS: FinderQuestion[] = [
     "q": "Could you invest in a U.S. business?",
     "opts": [
       [
-        "Yes — $800k+ available",
+        "Yes — I can meet the current EB-5 minimum",
         {
           "investor": 4
         }
@@ -140,6 +140,21 @@ export const QUESTIONS: FinderQuestion[] = [
         "Likely yes (not India/China/Mexico/Philippines etc.)",
         {
           "dv": 3
+        }
+      ],
+      [
+        "No / not sure",
+        {}
+      ]
+    ]
+  },
+  {
+    "q": "Were you admitted as a refugee, or might a special law fit you?",
+    "opts": [
+      [
+        "Yes — refugee admission, Cuban Adjustment, a citizen’s widow(er), or another special statute",
+        {
+          "statutory": 4
         }
       ],
       [

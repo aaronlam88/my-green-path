@@ -18,7 +18,13 @@ import {
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SiteFooter from "@/components/SiteFooter";
 import TopAdBanner from "@/components/TopAdBanner";
+import { FINDER_REASONS } from "@/i18n/finderReasons";
 import { useLocale } from "@/i18n/LocaleProvider";
+import {
+  resetPlannerProgress,
+  updateProgress,
+  usePlannerProgress,
+} from "@/lib/progress";
 import {
   HASH_TABS,
   TAB_IDS,
@@ -28,8 +34,17 @@ import {
 } from "@/lib/tabs";
 
 function firstSentence(summary: string) {
-  const latin = summary.search(/\.\s/);
   const cjk = summary.indexOf("。");
+  let latin = -1;
+  const pattern = /[.!?](?=\s|$)/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(summary))) {
+    const before = summary.slice(Math.max(0, match.index - 6), match.index);
+    if (match[0] === "." && /(?:^|[^A-Za-z])[A-Z]$/.test(before)) continue;
+    if (match[0] === "." && /\b(?:Mr|Mrs|Ms|Dr|St|vs|No)$/i.test(before)) continue;
+    latin = match.index;
+    break;
+  }
   if (cjk >= 0 && (latin < 0 || cjk < latin)) return summary.slice(0, cjk + 1);
   if (latin >= 0) return summary.slice(0, latin + 1);
   return summary;
@@ -42,34 +57,70 @@ const TAB_ICONS = {
   finder: IconSearch,
 } as const;
 
+type ModalState = {
+  title: string;
+  body: string;
+  confirmLabel: string;
+  action: () => void;
+};
+
+type ToastState = {
+  text: string;
+  undo?: () => void;
+};
+
+type SwitchSnapshot = {
+  route: RouteId;
+  state: number;
+  tab: TabId;
+};
+
 export default function MyGreenPathApp() {
-  const { ui, routes, clocks, concepts, questions, routeById, t } = useLocale();
+  const { locale, ui, routes, clocks, concepts, questions, routeById, t } =
+    useLocale();
+  const { progress, hasSaved } = usePlannerProgress();
+  const currentRoute = progress.currentRoute;
+  const done = progress.done;
+  const checked = progress.checked;
+  const answers = progress.answers;
+  const deadlineFilter = progress.deadlineFilter;
   const [currentTab, setCurrentTab] = useState<TabId>("mypath");
-  const [currentRoute, setCurrentRoute] = useState<RouteId>("student");
-  const [currentState, setCurrentState] = useState(0);
-  const [done, setDone] = useState<Record<string, Record<number, boolean>>>({});
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const lastStateByRoute = useRef<Record<string, number>>({});
   const [showAllStates, setShowAllStates] = useState(false);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
-  const [answers, setAnswers] = useState<number[]>(() => QUESTIONS.map(() => -1));
+  const [modal, setModal] = useState<ModalState | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const [resultHighlight, setResultHighlight] = useState(false);
+  const toastTimer = useRef<number | null>(null);
+  const modalConfirmRef = useRef<HTMLButtonElement>(null);
+  const lastFocused = useRef<HTMLElement | null>(null);
+  const currentTabRef = useRef<TabId>("mypath");
   const stages = [ui.colStart, ui.colPetition, ui.colQueue, ui.colFinalDoor];
 
   const route = routeById(currentRoute);
+  const currentState = Math.max(
+    0,
+    Math.min(progress.currentState, route.states.length - 1),
+  );
 
   const selectRoute = useCallback(
     (id: RouteId) => {
       const next = routeById(id);
-      lastStateByRoute.current = {
-        ...lastStateByRoute.current,
-        [currentRoute]: currentState,
-      };
-      const remembered = lastStateByRoute.current[id] ?? 0;
-      setCurrentRoute(id);
-      setCurrentState(Math.min(remembered, next.states.length - 1));
+      updateProgress((prev) => {
+        const lastState = {
+          ...prev.lastState,
+          [prev.currentRoute]: prev.currentState,
+        };
+        const remembered = lastState[id] ?? 0;
+        return {
+          ...prev,
+          lastState,
+          currentRoute: id,
+          currentState: Math.min(remembered, next.states.length - 1),
+        };
+      });
       setSummaryExpanded(false);
     },
-    [currentRoute, currentState, routeById],
+    [routeById],
   );
 
   const setTab = useCallback(
@@ -84,6 +135,7 @@ export default function MyGreenPathApp() {
       } = {},
     ) => {
       setCurrentTab(next);
+      currentTabRef.current = next;
       if (!opts.keepHash) {
         try {
           history.replaceState(null, "", `#${next}`);
@@ -105,20 +157,120 @@ export default function MyGreenPathApp() {
     [],
   );
 
-  const openRouteInMyPath = useCallback(
-    (id: RouteId) => {
-      selectRoute(id);
-      setTab("mypath", { scrollTo: "explorer", focusPanel: true });
+  const hideToast = useCallback(() => {
+    setToast(null);
+    if (toastTimer.current) {
+      window.clearTimeout(toastTimer.current);
+      toastTimer.current = null;
+    }
+  }, []);
+
+  const showToast = useCallback(
+    (text: string, undo?: () => void) => {
+      setToast({ text, undo });
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => {
+        setToast(null);
+        toastTimer.current = null;
+      }, 10000);
     },
-    [selectRoute, setTab],
+    [],
   );
+
+  const closeModal = useCallback(() => {
+    setModal(null);
+    lastFocused.current?.focus();
+  }, []);
+
+  const openModal = useCallback((next: ModalState) => {
+    lastFocused.current = document.activeElement as HTMLElement | null;
+    setModal(next);
+  }, []);
+
+  const restoreSwitch = useCallback(
+    (previous: SwitchSnapshot) => {
+      updateProgress((prev) => ({
+        ...prev,
+        currentRoute: previous.route,
+        currentState: previous.state,
+        lastState: { ...prev.lastState, [previous.route]: previous.state },
+      }));
+      setSummaryExpanded(false);
+      setTab(previous.tab, { focusPanel: true });
+      showToast(t(ui.undoneToast, { route: routeById(previous.route).short }));
+    },
+    [routeById, setTab, showToast, t, ui.undoneToast],
+  );
+
+  const requestRouteSwitch = useCallback(
+    (id: RouteId) => {
+      if (id === currentRoute) {
+        setTab("mypath", { scrollTo: "explorer", focusPanel: true });
+        return;
+      }
+      const target = routeById(id);
+      const previous: SwitchSnapshot = {
+        route: currentRoute,
+        state: currentState,
+        tab: currentTab,
+      };
+      openModal({
+        title: t(ui.switchTitle, { route: target.short }),
+        body: t(ui.switchBody, { route: routeById(previous.route).short }),
+        confirmLabel: ui.switchConfirm,
+        action: () => {
+          selectRoute(id);
+          setTab("mypath", { scrollTo: "explorer", focusPanel: true });
+          showToast(t(ui.switchedToast, { route: target.short }), () =>
+            restoreSwitch(previous),
+          );
+        },
+      });
+    },
+    [
+      currentRoute,
+      currentState,
+      currentTab,
+      openModal,
+      restoreSwitch,
+      routeById,
+      selectRoute,
+      setTab,
+      showToast,
+      t,
+      ui.switchBody,
+      ui.switchConfirm,
+      ui.switchTitle,
+      ui.switchedToast,
+    ],
+  );
+
+  const onRouteSelect = (id: RouteId) => {
+    if (id === currentRoute) return;
+    const previous: SwitchSnapshot = {
+      route: currentRoute,
+      state: currentState,
+      tab: currentTab,
+    };
+    selectRoute(id);
+    scrollToId("explorer", true);
+    showToast(t(ui.switchedToast, { route: routeById(id).short }), () =>
+      restoreSwitch(previous),
+    );
+  };
+
+  useEffect(() => {
+    currentTabRef.current = currentTab;
+  }, [currentTab]);
 
   useEffect(() => {
     const applyHash = () => {
       const hash = (location.hash || "").replace("#", "");
       const target = HASH_TABS[hash];
       if (!target) return;
-      if (target !== currentTab) setTab(target, { keepHash: true, keepScroll: true });
+      if (target !== currentTabRef.current) {
+        setTab(target, { keepHash: true, keepScroll: true });
+      }
       if (document.getElementById(hash)) scrollToId(hash, true);
     };
     window.addEventListener("hashchange", applyHash);
@@ -132,6 +284,22 @@ export default function MyGreenPathApp() {
     });
     return () => window.removeEventListener("hashchange", applyHash);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only hash bootstrap
+  }, []);
+
+  useEffect(() => {
+    if (!modal) return;
+    modalConfirmRef.current?.focus();
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") closeModal();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closeModal, modal]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    };
   }, []);
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -170,54 +338,103 @@ export default function MyGreenPathApp() {
   const docKey = (d: number) => `${route.id}|${currentState}|${d}`;
   const checkedN = now.docs.filter((_, d) => checked[docKey(d)]).length;
   const isDone = !!(done[route.id] || {})[currentState];
+  const allReady = checkedN === now.docs.length;
 
   const setCurrentStateRemembered = (i: number) => {
-    setCurrentState(i);
-    lastStateByRoute.current = { ...lastStateByRoute.current, [route.id]: i };
+    updateProgress((prev) => ({
+      ...prev,
+      currentState: i,
+      lastState: { ...prev.lastState, [route.id]: i },
+    }));
     if (isNarrow()) requestAnimationFrame(() => scrollToId("detail", true));
   };
 
   const toggleDoc = (d: number, value: boolean) => {
-    setChecked((prev) => ({ ...prev, [docKey(d)]: value }));
+    const key = docKey(d);
+    updateProgress((prev) => ({
+      ...prev,
+      checked: { ...prev.checked, [key]: value },
+    }));
   };
 
   const toggleComplete = () => {
-    setDone((prev) => {
-      const routeDone = { ...(prev[route.id] || {}) };
-      if (routeDone[currentState]) {
-        delete routeDone[currentState];
-        return { ...prev, [route.id]: routeDone };
-      }
-      routeDone[currentState] = true;
-      return { ...prev, [route.id]: routeDone };
-    });
-    if (!isDone && currentState < route.states.length - 1) {
-      const next = currentState + 1;
-      setCurrentState(next);
-      lastStateByRoute.current = {
-        ...lastStateByRoute.current,
-        [route.id]: next,
+    updateProgress((prev) => {
+      const routeDone = { ...(prev.done[route.id] || {}) };
+      const already = !!routeDone[currentState];
+      if (already) delete routeDone[currentState];
+      else routeDone[currentState] = true;
+      const nextState =
+        !already && currentState < route.states.length - 1
+          ? currentState + 1
+          : currentState;
+      return {
+        ...prev,
+        done: { ...prev.done, [route.id]: routeDone },
+        currentState: nextState,
+        lastState: { ...prev.lastState, [route.id]: nextState },
       };
-    }
+    });
     if (isNarrow()) requestAnimationFrame(() => scrollToId("detail", true));
   };
 
   const ranked = useMemo(() => {
     const scores: Record<string, number> = {};
+    const reasons: Record<string, string[]> = {};
     let answered = 0;
+    const reasonTable = FINDER_REASONS[locale];
     answers.forEach((a, qi) => {
       if (a < 0) return;
       answered += 1;
       const pts = QUESTIONS[qi].opts[a][1];
+      const reason = reasonTable[qi]?.[a];
       for (const k of Object.keys(pts)) {
         scores[k] = (scores[k] || 0) + (pts[k as RouteId] || 0);
+        if (reason) {
+          reasons[k] = reasons[k] || [];
+          reasons[k].push(reason);
+        }
       }
     });
     const rankedIds = Object.keys(scores)
       .sort((a, b) => scores[b] - scores[a])
       .slice(0, 3) as RouteId[];
-    return { answered, rankedIds };
-  }, [answers]);
+    return { answered, rankedIds, reasons };
+  }, [answers, locale]);
+
+  const shownClocks = useMemo(() => {
+    return clocks
+      .map((clock, index) => ({ clock, routes: CLOCK_ROUTES[index] || [] }))
+      .filter(
+        (item) =>
+          deadlineFilter === "all" || item.routes.includes(currentRoute),
+      );
+  }, [clocks, currentRoute, deadlineFilter]);
+
+  const progressSummary = t(ui.stateOf, {
+    n: currentState + 1,
+    total: route.states.length,
+    tag: route.short,
+  });
+
+  const highlightResults = (scroll: boolean) => {
+    setResultHighlight(true);
+    window.setTimeout(() => setResultHighlight(false), 1600);
+    if (scroll) requestAnimationFrame(() => scrollToId("quizResult", true));
+  };
+
+  const requestReset = () => {
+    openModal({
+      title: ui.resetTitle,
+      body: ui.resetBody,
+      confirmLabel: ui.resetConfirm,
+      action: () => {
+        resetPlannerProgress();
+        setSummaryExpanded(false);
+        setTab("mypath", { focusPanel: true });
+        showToast(ui.resetDone);
+      },
+    });
+  };
 
   return (
     <>
@@ -227,9 +444,6 @@ export default function MyGreenPathApp() {
             MyGreenPath<small>{ui.brandSubtitle}</small>
           </div>
           <div className="app-topbar-actions">
-            <div className="route-chip" id="routeChip" aria-live="polite">
-              {route.short}
-            </div>
             <LanguageSwitcher />
           </div>
         </header>
@@ -285,45 +499,35 @@ export default function MyGreenPathApp() {
           <header className="hero">
             <div className="hero-inner">
               <div className="hero-copy">
-                <p className="eyebrow">{ui.heroEyebrow}</p>
                 <h1>{ui.heroTitle}</h1>
                 <p className="lede">{ui.heroLede}</p>
-                <div className="hero-stats">
-                  <span>
-                    <b>9</b>
-                    {ui.statRoutes}
-                  </span>
-                  <span>
-                    <b>~45</b>
-                    {ui.statStates}
-                  </span>
-                  <span>
-                    <b>2</b>
-                    {ui.statDoors}
-                  </span>
-                </div>
               </div>
-              <details className="notice">
-                <summary>{ui.noticeSummary}</summary>
-                <p>{ui.noticeBody}</p>
-              </details>
             </div>
           </header>
 
-          <section id="explorer">
-            <div className="section-head">
-              <h2 id="explorerTitle">{ui.aheadTitle}</h2>
-              <p id="explorerIntro">{ui.aheadIntro}</p>
-            </div>
-
+          <div className="start-card">
+            <button
+              className="start-primary"
+              type="button"
+              onClick={() => setTab("finder", { focusPanel: true })}
+            >
+              <span>
+                {ui.startFinder}
+                <small>{ui.startFinderHint}</small>
+              </span>
+              <span className="chev" aria-hidden="true">
+                ›
+              </span>
+            </button>
+            <p className="start-or">{ui.startOr}</p>
             <div className="path-picker">
-              <label>
-                {ui.yourPath}
+              <label htmlFor="routeSelect">
+                {ui.knowRoute}
                 <select
                   id="routeSelect"
-                  aria-label={ui.choosePath}
+                  aria-label={ui.knowRouteAria}
                   value={currentRoute}
-                  onChange={(e) => selectRoute(e.target.value as RouteId)}
+                  onChange={(e) => onRouteSelect(e.target.value as RouteId)}
                 >
                   {routes.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -332,26 +536,26 @@ export default function MyGreenPathApp() {
                   ))}
                 </select>
               </label>
-              <button
-                className="all-paths"
-                type="button"
-                onClick={() => setTab("explore", { focusPanel: true })}
-              >
-                {ui.allPaths}
-              </button>
             </div>
-
-            <div className="route-tabs" role="group" aria-label={ui.chooseRoute}>
-              {routes.map((r) => (
+            {hasSaved ? (
+              <div className="saved-note show">
+                <span>
+                  {t(ui.savedProgress, { summary: progressSummary })}
+                </span>
                 <button
-                  key={r.id}
                   type="button"
-                  aria-pressed={r.id === currentRoute}
-                  onClick={() => selectRoute(r.id)}
+                  onClick={() => scrollToId("explorer", true)}
                 >
-                  {r.short}
+                  {ui.continuePath} ›
                 </button>
-              ))}
+              </div>
+            ) : null}
+          </div>
+
+          <section id="explorer">
+            <div className="section-head">
+              <h2 id="explorerTitle">{ui.aheadTitle}</h2>
+              <p id="explorerIntro">{ui.aheadIntro}</p>
             </div>
 
             <div className="route-summary" id="routeSummary">
@@ -360,11 +564,15 @@ export default function MyGreenPathApp() {
                 {route.summary}
               </p>
               <button
-                className="summary-toggle"
+                className="row-action summary-toggle"
                 type="button"
+                aria-expanded={summaryExpanded}
                 onClick={() => setSummaryExpanded((v) => !v)}
               >
-                {summaryExpanded ? ui.showLess : ui.moreAboutRoute}
+                <span>{summaryExpanded ? ui.showLess : ui.moreAboutRoute}</span>
+                <span className="chev" aria-hidden="true">
+                  ›
+                </span>
               </button>
               <div className="meta">
                 <div>
@@ -406,6 +614,16 @@ export default function MyGreenPathApp() {
                   </b>
                 </span>
               </div>
+              <button
+                className="row-action"
+                type="button"
+                onClick={() => setTab("explore", { focusPanel: true })}
+              >
+                <span>{ui.compareAllRoutes}</span>
+                <span className="chev" aria-hidden="true">
+                  ›
+                </span>
+              </button>
             </div>
 
             <TopAdBanner />
@@ -415,12 +633,19 @@ export default function MyGreenPathApp() {
                 {showAllStates ? ui.allStates : ui.nowAndNext}
               </h3>
               <button
+                className="row-action"
                 type="button"
+                aria-expanded={showAllStates}
                 onClick={() => setShowAllStates((v) => !v)}
               >
-                {showAllStates
-                  ? ui.showOnlyAhead
-                  : t(ui.showAllStates, { count: route.states.length })}
+                <span>
+                  {showAllStates
+                    ? ui.showOnlyAhead
+                    : t(ui.showAllStates, { count: route.states.length })}
+                </span>
+                <span className="chev" aria-hidden="true">
+                  ›
+                </span>
               </button>
             </div>
 
@@ -472,9 +697,14 @@ export default function MyGreenPathApp() {
                           {t(ui.stateStep, { n: i + 1, tag: s.tag })}
                         </span>
                         <b>{s.t}</b>
-                        <span className="clock">{s.clock.split("·")[0]}</span>
+                        <span className="clock">
+                          {ui.timeLimit}: {s.clock.split("·")[0]}
+                        </span>
                       </span>
                       <span className="node-status">{status}</span>
+                      <span className="node-chev" aria-hidden="true">
+                        ›
+                      </span>
                     </button>
                   </span>
                 );
@@ -495,13 +725,23 @@ export default function MyGreenPathApp() {
                   <b>{ui.timeLimit}</b>
                   {now.clock}
                 </div>
-                <p className="advance">
-                  <b>{ui.toAdvance}</b> {now.advance}
-                </p>
-                <p>{now.what}</p>
-                <div className="watch">
-                  <b>{ui.watchOut}</b> {now.watch}
-                </div>
+                <details className="expander" key={`${route.id}-${currentState}`}>
+                  <summary>
+                    {ui.detailsPitfalls}
+                    <span className="chev" aria-hidden="true">
+                      ›
+                    </span>
+                  </summary>
+                  <div className="expander-body">
+                    <p className="advance">
+                      <b>{ui.toAdvance}</b> {now.advance}
+                    </p>
+                    <p>{now.what}</p>
+                    <div className="watch">
+                      <b>{ui.watchOut}</b> {now.watch}
+                    </div>
+                  </div>
+                </details>
               </div>
               <div className="card">
                 <h3>{ui.paperworkTitle}</h3>
@@ -519,7 +759,10 @@ export default function MyGreenPathApp() {
                     />
                   </span>
                   <b>
-                    {checkedN}/{now.docs.length}
+                    {t(ui.readyCount, {
+                      done: checkedN,
+                      total: now.docs.length,
+                    })}
                   </b>
                 </div>
                 <ul className="checklist">
@@ -548,14 +791,18 @@ export default function MyGreenPathApp() {
                       ? ui.completeFinal
                       : ui.markComplete}
                 </button>
-                {checkedN < now.docs.length && !isDone ? (
+                {isDone ? (
+                  <p className="ready-note">{ui.stepCompleteNote}</p>
+                ) : allReady ? (
+                  <p className="ready-note">{ui.allReady}</p>
+                ) : (
                   <p
                     className="small"
                     style={{ marginTop: 8, textAlign: "center" }}
                   >
-                    {ui.unlockAdvance}
+                    {t(ui.unlockAdvance, { count: now.docs.length })}
                   </p>
-                ) : null}
+                )}
                 <div className="state-nav">
                   <button
                     className="btn secondary"
@@ -574,21 +821,38 @@ export default function MyGreenPathApp() {
                     {ui.nextState}
                   </button>
                 </div>
+                <p className="small" style={{ marginTop: 8, textAlign: "center" }}>
+                  {ui.previewNote}
+                </p>
+                <p className="small filing-note">{ui.filingNote}</p>
               </div>
             </div>
 
             <div className="branches" id="branches">
               <h4>{ui.otherPossibilities}</h4>
-              {route.branches.map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => openRouteInMyPath(id)}
-                >
-                  {label}
-                  <span aria-hidden="true">→</span>
-                </button>
-              ))}
+              {route.branches.map(([id, label]) => {
+                const target = routeById(id);
+                const already = id === currentRoute;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => requestRouteSwitch(id)}
+                  >
+                    <span className="branch-main">
+                      <b>
+                        {already
+                          ? t(ui.alreadyOnPath, { route: target.short })
+                          : t(ui.switchPathTo, { route: target.short })}
+                      </b>
+                      <small>{label}</small>
+                    </span>
+                    <span className="chev" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </section>
         </div>
@@ -619,52 +883,72 @@ export default function MyGreenPathApp() {
                 {ui.mapIntroEnd}
               </p>
             </div>
-            <div className="map-head" aria-hidden="true">
-              <span>{ui.colRoute}</span>
-              <span>{ui.colStart}</span>
-              <span>{ui.colPetition}</span>
-              <span>{ui.colQueue}</span>
-              <span>{ui.colFinalDoor}</span>
-              <span>{ui.colResult}</span>
-            </div>
             <div id="lanes">
-              {routes.map((r) => (
-                <button
-                  key={r.id}
-                  className="lane"
-                  type="button"
-                  aria-label={t(ui.focusRoute, { name: r.name })}
-                  onClick={() => openRouteInMyPath(r.id)}
-                >
-                  <span className="route-name">
-                    <span className="dot" style={{ background: r.color }} />
-                    <span>
-                      {r.short}
-                      <small>{r.who}</small>
-                    </span>
-                  </span>
-                  {stages.map((stage, i) => (
-                    <span key={stage} className="cell" data-stage={stage}>
-                      <b>{r.lane[i]}</b>
-                    </span>
-                  ))}
-                  <span className="cell final" data-stage={ui.colResult}>
-                    {r.lane[4]}
-                  </span>
-                  <span className="lane-chain">
-                    {r.lane.map((x, i) => (
-                      <span key={`${r.id}-${i}`}>
-                        {i > 0 ? " → " : null}
-                        <b>{x}</b>
+              {routes.map((r) => {
+                const isCurrent = r.id === currentRoute;
+                return (
+                  <article
+                    key={r.id}
+                    className={`lane-card${isCurrent ? " is-current" : ""}`}
+                  >
+                    <div className="lane-head">
+                      <span className="dot" style={{ background: r.color }} />
+                      <h3>{r.short}</h3>
+                      {isCurrent ? (
+                        <span className="lane-current-tag">{ui.yourPathTag}</span>
+                      ) : null}
+                    </div>
+                    <p className="lane-one">{firstSentence(r.summary)}</p>
+                    <details className="expander">
+                      <summary>
+                        {ui.details}
+                        <span className="chev" aria-hidden="true">
+                          ›
+                        </span>
+                      </summary>
+                      <div className="expander-body">
+                        <div className="meta">
+                          <div>
+                            <b>{ui.forLabel}</b>
+                            {r.who}
+                          </div>
+                          <div>
+                            <b>{ui.sponsorLabel}</b>
+                            {r.sponsor}
+                          </div>
+                          <div>
+                            <b>{ui.queueLabel}</b>
+                            {r.queue}
+                          </div>
+                          <div>
+                            <b>{ui.firstCardLabel}</b>
+                            {r.conditional}
+                          </div>
+                        </div>
+                        <span className="lane-chain">
+                          {r.lane.map((x, i) => (
+                            <span key={`${r.id}-${i}`}>
+                              {i > 0 ? " → " : null}
+                              <b>{x}</b>
+                            </span>
+                          ))}
+                        </span>
+                        <span className="sr-only">{stages.join(", ")}</span>
+                      </div>
+                    </details>
+                    <button
+                      className={`lane-cta${isCurrent ? " is-current" : ""}`}
+                      type="button"
+                      onClick={() => requestRouteSwitch(r.id)}
+                    >
+                      <span>{isCurrent ? ui.viewMySteps : ui.makeThisPath}</span>
+                      <span className="chev" aria-hidden="true">
+                        ›
                       </span>
-                    ))}
-                  </span>
-                  <span className="lane-meta">
-                    <b>{ui.queueLabel}:</b> {r.queue} · <b>{ui.firstCardLabel}:</b>{" "}
-                    {r.conditional}
-                  </span>
-                </button>
-              ))}
+                    </button>
+                  </article>
+                );
+              })}
             </div>
           </section>
 
@@ -691,9 +975,16 @@ export default function MyGreenPathApp() {
                         <button
                           className="route-link"
                           type="button"
-                          onClick={() => openRouteInMyPath(r.id)}
+                          onClick={() => requestRouteSwitch(r.id)}
                         >
-                          {r.short}
+                          <span>
+                            {r.id === currentRoute
+                              ? t(ui.alreadyOnPath, { route: r.short })
+                              : t(ui.switchPathTo, { route: r.short })}
+                          </span>
+                          <span className="chev" aria-hidden="true">
+                            ›
+                          </span>
                         </button>
                       </td>
                       <td data-label={ui.sponsorNeeded}>{r.sponsor}</td>
@@ -725,122 +1016,159 @@ export default function MyGreenPathApp() {
             </nav>
           </div>
           <section id="clocks">
-            <div className="grid3" id="clockGrid">
-              {clocks.map((c, i) => {
-                const r = routeById(CLOCK_ROUTES[i]);
-                return (
-                  <div className="mini" key={`${c[1]}-${i}`}>
-                    <div className="big">{c[0]}</div>
-                    <h3>{c[1]}</h3>
-                    <p>{c[2]}</p>
-                    <button
-                      className="clock-open"
-                      type="button"
-                      aria-label={t(ui.openInMyPathAria, {
-                        route: r.short,
-                        clock: c[1],
-                      })}
-                      onClick={() => openRouteInMyPath(r.id)}
-                    >
-                      {t(ui.openInMyPath, { route: r.short })}
-                    </button>
-                  </div>
-                );
-              })}
+            <div className="deadline-filter" role="group" aria-label={ui.hardDeadlines}>
+              <button
+                type="button"
+                aria-pressed={deadlineFilter === "mine"}
+                onClick={() =>
+                  updateProgress((prev) => ({ ...prev, deadlineFilter: "mine" }))
+                }
+              >
+                {t(ui.deadlineMine, { route: route.short })}
+              </button>
+              <button
+                type="button"
+                aria-pressed={deadlineFilter === "all"}
+                onClick={() =>
+                  updateProgress((prev) => ({ ...prev, deadlineFilter: "all" }))
+                }
+              >
+                {ui.deadlineAll}
+              </button>
             </div>
+            <p className="deadline-scope">
+              {deadlineFilter === "mine"
+                ? t(ui.deadlineScopeMine, { route: route.short })
+                : t(ui.deadlineScopeAll, { route: route.short })}
+            </p>
+            {shownClocks.length === 0 ? (
+              <p className="deadline-scope">{ui.deadlinesEmpty}</p>
+            ) : (
+              <div className="grid3" id="clockGrid">
+                {shownClocks.map(({ clock, routes: clockRoutes }, i) => {
+                  const applies = clockRoutes
+                    .map((id) => routeById(id).short)
+                    .join(" · ");
+                  const onCurrent = clockRoutes.includes(currentRoute);
+                  const onlyRoute =
+                    !onCurrent && clockRoutes.length === 1
+                      ? clockRoutes[0]
+                      : null;
+                  return (
+                    <div className="mini" key={`${clock[1]}-${i}`}>
+                      <div className="big">{clock[0]}</div>
+                      <h3>{clock[1]}</h3>
+                      <p>{clock[2]}</p>
+                      <p className="small" style={{ marginTop: 8 }}>
+                        <strong>{ui.appliesTo}</strong> {applies}
+                      </p>
+                      {onCurrent ? (
+                        <button
+                          className="clock-open"
+                          type="button"
+                          onClick={() =>
+                            setTab("mypath", {
+                              scrollTo: "explorer",
+                              focusPanel: true,
+                            })
+                          }
+                        >
+                          <span>{ui.viewSteps}</span>
+                          <span className="chev" aria-hidden="true">
+                            ›
+                          </span>
+                        </button>
+                      ) : onlyRoute ? (
+                        <button
+                          className="clock-open"
+                          type="button"
+                          aria-label={t(ui.openInMyPathAria, {
+                            route: routeById(onlyRoute).short,
+                            clock: clock[1],
+                          })}
+                          onClick={() => requestRouteSwitch(onlyRoute)}
+                        >
+                          <span>
+                            {t(ui.openInMyPath, {
+                              route: routeById(onlyRoute).short,
+                            })}
+                          </span>
+                          <span className="chev" aria-hidden="true">
+                            ›
+                          </span>
+                        </button>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
           <footer className="sources" id="sources">
             <h3>{ui.sourcesTitle}</h3>
             <ul>
-              <li>
-                <a
-                  href="https://www.uscis.gov/green-card/green-card-eligibility-categories"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceEligibility}
-                </a>{" "}
-                {ui.sourceEligibilityNote}
-              </li>
-              <li>
-                <a
-                  href="https://www.uscis.gov/working-in-the-united-states/permanent-workers"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceWorkers}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/eb-5-immigrant-investor-process"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceEb5}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.uscis.gov/green-card/green-card-eligibility/green-card-for-fiancee-of-us-citizen"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceK1}
-                </a>{" "}
-                ·{" "}
-                <a
-                  href="https://www.uscis.gov/i-751"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceI751}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.uscis.gov/humanitarian/refugees-and-asylum/asylum/obtaining-asylum-in-the-united-states"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceAsylum}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://studyinthestates.dhs.gov/stem-opt-hub/additional-resources/stem-opt-extension-overview"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceStem}
-                </a>{" "}
-                ·{" "}
-                <a
-                  href="https://studyinthestates.dhs.gov/students/work/applying-for-practical-training"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceOpt}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://travel.state.gov/content/visas/en/immigrate/diversity-visa/instructions.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceDv}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/when-to-file-your-adjustment-of-status-application-for-family-sponsored-or-employment-based-131"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {ui.sourceVisaBulletin}
-                </a>
-              </li>
+              {(
+                [
+                  [
+                    "https://www.uscis.gov/green-card/green-card-eligibility-categories",
+                    ui.sourceEligibility,
+                    ui.sourceEligibilityNote,
+                  ],
+                  [
+                    "https://www.uscis.gov/working-in-the-united-states/permanent-workers",
+                    ui.sourceWorkers,
+                    "",
+                  ],
+                  [
+                    "https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/eb-5-immigrant-investor-process",
+                    ui.sourceEb5,
+                    "",
+                  ],
+                  [
+                    "https://www.uscis.gov/green-card/green-card-eligibility/green-card-for-fiancee-of-us-citizen",
+                    ui.sourceK1,
+                    "",
+                  ],
+                  ["https://www.uscis.gov/i-751", ui.sourceI751, ""],
+                  [
+                    "https://www.uscis.gov/humanitarian/refugees-and-asylum/asylum/obtaining-asylum-in-the-united-states",
+                    ui.sourceAsylum,
+                    "",
+                  ],
+                  [
+                    "https://studyinthestates.dhs.gov/stem-opt-hub/additional-resources/stem-opt-extension-overview",
+                    ui.sourceStem,
+                    "",
+                  ],
+                  [
+                    "https://studyinthestates.dhs.gov/students/work/applying-for-practical-training",
+                    ui.sourceOpt,
+                    "",
+                  ],
+                  [
+                    "https://travel.state.gov/content/visas/en/immigrate/diversity-visa/instructions.html",
+                    ui.sourceDv,
+                    "",
+                  ],
+                  [
+                    "https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/when-to-file-your-adjustment-of-status-application-for-family-sponsored-or-employment-based-131",
+                    ui.sourceVisaBulletin,
+                    "",
+                  ],
+                ] as const
+              ).map(([href, title, note]) => (
+                <li key={href}>
+                  <a href={href} target="_blank" rel="noopener noreferrer">
+                    <span className="src-main">
+                      <b>{title}</b>
+                      {note ? <span>{note}</span> : null}
+                    </span>
+                    <span className="chev" aria-hidden="true">
+                      ›
+                    </span>
+                  </a>
+                </li>
+              ))}
             </ul>
             <p className="fine">{ui.sourcesFine}</p>
           </footer>
@@ -865,6 +1193,36 @@ export default function MyGreenPathApp() {
           <section id="finder">
             <div className="finder-grid">
               <div className="card" id="quiz">
+                <div className="finder-progress">
+                  <div className="fp-row">
+                    <span>
+                      {ranked.answered === QUESTIONS.length
+                        ? t(ui.finderAllAnswered, { total: QUESTIONS.length })
+                        : t(ui.finderProgress, {
+                            n: Math.min(ranked.answered + 1, QUESTIONS.length),
+                            total: QUESTIONS.length,
+                          })}
+                    </span>
+                    <span>
+                      {t(ui.finderAnswered, {
+                        n: ranked.answered,
+                        total: QUESTIONS.length,
+                      })}
+                    </span>
+                  </div>
+                  <span className="progress-track" style={{ display: "block" }}>
+                    <span
+                      className="progress-fill"
+                      style={{
+                        display: "block",
+                        width: `${Math.round((ranked.answered / QUESTIONS.length) * 100)}%`,
+                      }}
+                    />
+                  </span>
+                  <p className="small" style={{ marginTop: 7 }}>
+                    {ui.finderProgressHint}
+                  </p>
+                </div>
                 {questions.map((item, qi) => (
                   <div className="q" key={item.q}>
                     <p>
@@ -876,13 +1234,13 @@ export default function MyGreenPathApp() {
                           key={opt}
                           type="button"
                           aria-pressed={answers[qi] === oi}
-                          onClick={() =>
-                            setAnswers((prev) => {
-                              const next = [...prev];
-                              next[qi] = next[qi] === oi ? -1 : oi;
-                              return next;
-                            })
-                          }
+                          onClick={() => {
+                            const next = [...answers];
+                            next[qi] = next[qi] === oi ? -1 : oi;
+                            updateProgress((prev) => ({ ...prev, answers: next }));
+                            const answered = next.filter((value) => value >= 0).length;
+                            highlightResults(answered === QUESTIONS.length);
+                          }}
                         >
                           {opt}
                         </button>
@@ -890,8 +1248,42 @@ export default function MyGreenPathApp() {
                     </div>
                   </div>
                 ))}
+                <div className="quiz-actions">
+                  <button
+                    className="row-action"
+                    type="button"
+                    onClick={() => highlightResults(true)}
+                  >
+                    <span>{ui.seeRanked}</span>
+                    <span className="chev" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                  {ranked.answered ? (
+                    <button
+                      className="row-action"
+                      type="button"
+                      onClick={() => {
+                        updateProgress((prev) => ({
+                          ...prev,
+                          answers: QUESTIONS.map(() => -1),
+                        }));
+                        scrollToId("finder", true);
+                      }}
+                    >
+                      <span>{ui.clearAnswers}</span>
+                      <span className="chev" aria-hidden="true">
+                        ›
+                      </span>
+                    </button>
+                  ) : null}
+                </div>
               </div>
-              <div className="card" id="quizResult" aria-live="polite">
+              <div
+                className={`card${resultHighlight ? " highlight" : ""}`}
+                id="quizResult"
+                aria-live="polite"
+              >
                 {!ranked.answered ? (
                   <>
                     <h3>{ui.likelyRoutes}</h3>
@@ -902,33 +1294,64 @@ export default function MyGreenPathApp() {
                 ) : !ranked.rankedIds.length ? (
                   <>
                     <h3>{ui.noMatchTitle}</h3>
-                    <p style={{ color: "var(--muted)", marginTop: 8 }}>
-                      {ui.noMatchBody}
+                    <p className="small" style={{ margin: "6px 0 10px" }}>
+                      {ranked.answered === QUESTIONS.length
+                        ? ui.finderStatusDone
+                        : t(ui.finderStatusPartial, {
+                            n: ranked.answered,
+                            total: QUESTIONS.length,
+                          })}
                     </p>
+                    <p style={{ color: "var(--muted)" }}>{ui.noMatchBody}</p>
+                    <button
+                      className="row-action"
+                      type="button"
+                      onClick={() => setTab("explore", { focusPanel: true })}
+                    >
+                      <span>{ui.compareAllRoutes}</span>
+                      <span className="chev" aria-hidden="true">
+                        ›
+                      </span>
+                    </button>
                   </>
                 ) : (
                   <>
                     <h3>{ui.likelyRoutes}</h3>
                     <p className="small" style={{ margin: "6px 0 14px" }}>
+                      {ranked.answered === QUESTIONS.length
+                        ? ui.finderStatusDone
+                        : t(ui.finderStatusPartial, {
+                            n: ranked.answered,
+                            total: QUESTIONS.length,
+                          })}{" "}
                       {ui.rankedNote}
                     </p>
                     {ranked.rankedIds.map((id, idx) => {
                       const r = routeById(id);
+                      const why = (ranked.reasons[id] || []).slice(0, 2).join(" ");
+                      const isCurrent = id === currentRoute;
                       return (
                         <div className="rec" key={id}>
                           <span className="match">
                             {idx === 0 ? ui.strongestMatch : ui.alsoPossible}
+                            {isCurrent ? ` · ${ui.currentPathMatch}` : ""}
                           </span>
-                          <h4>{r.name}</h4>
+                          <h3>{r.name}</h3>
+                          {why ? <p className="reason">{why}</p> : null}
                           <p>{firstSentence(r.summary)}</p>
                           <p style={{ marginTop: 6 }}>
                             <strong>{ui.queueLabel}:</strong> {r.queue}
                           </p>
                           <button
                             type="button"
-                            onClick={() => openRouteInMyPath(id)}
+                            onClick={() => requestRouteSwitch(id)}
                           >
-                            {ui.focusThisRoute}
+                            <span>
+                              {isCurrent ? ui.viewMySteps : ui.useThisRoute}
+                            </span>
+                            <span className="chev" aria-hidden="true">
+                              ›
+                            </span>
                           </button>
                         </div>
                       );
@@ -954,7 +1377,90 @@ export default function MyGreenPathApp() {
           </section>
         </div>
       </main>
+
+      <div className="wrap home-foot">
+        <details className="foot-notice">
+          <summary>
+            {ui.noticeSummary}
+            <span className="chev" aria-hidden="true">
+              ›
+            </span>
+          </summary>
+          <p>{ui.noticeBody}</p>
+        </details>
+        <p>{ui.footerSaved}</p>
+        <button className="row-action" type="button" onClick={requestReset}>
+          <span>{ui.resetProgress}</span>
+          <span className="chev" aria-hidden="true">
+            ›
+          </span>
+        </button>
+      </div>
       <SiteFooter />
+
+      {modal ? (
+        <div
+          className="modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeModal();
+          }}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+            aria-describedby="modalBody"
+          >
+            <h2 id="modalTitle">{modal.title}</h2>
+            <p id="modalBody">{modal.body}</p>
+            <div className="modal-actions">
+              <button className="modal-cancel" type="button" onClick={closeModal}>
+                {ui.cancel}
+              </button>
+              <button
+                className="modal-confirm"
+                type="button"
+                ref={modalConfirmRef}
+                onClick={() => {
+                  const action = modal.action;
+                  closeModal();
+                  action();
+                }}
+              >
+                {modal.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {toast ? (
+        <div className="toast" role="status" aria-live="polite">
+          <p>{toast.text}</p>
+          {toast.undo ? (
+            <button
+              className="toast-undo"
+              type="button"
+              onClick={() => {
+                const action = toast.undo;
+                hideToast();
+                action?.();
+              }}
+            >
+              {ui.undo}
+            </button>
+          ) : null}
+          <button
+            className="toast-close"
+            type="button"
+            aria-label={ui.dismiss}
+            onClick={hideToast}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
     </>
   );
 }
