@@ -11,7 +11,7 @@ export const esContent: ContentCopy = {
       conditional: "No. La tarjeta es de 10 años",
       driver: "Primero, si le seleccionan para H-1B; después, la categoría EB y la espera por país",
       summary:
-        "No existe una tarjeta verde solo para estudiantes. El F-1 es un estatus de paso: el OPT le permite trabajar de forma legal, el STEM OPT le da más oportunidades de registrarse al H-1B, y el H-1B u otro estatus de trabajo le da unos años más. El camino real hacia la tarjeta verde suele ser una petición EB-2 o EB-3 patrocinada por un empleador. Si su historial es sólido, también puede pedirse a sí mismo. Planifique hacia atrás desde la fecha en que termina su OPT.",
+        "No existe una tarjeta verde solo para estudiantes. El F-1 es un estatus de paso: el OPT le permite trabajar de forma legal, el STEM OPT le da más oportunidades de registrarse al H-1B, y el H-1B u otro estatus de trabajo le da unos años más. El camino real hacia la tarjeta verde suele ser una petición EB-2 o EB-3 patrocinada por un empleador. Si su historial es sólido, también puede autopeticionarse. Empiece a planificar desde la fecha en que termina su OPT.",
       lane: [
         "Estudiante F-1",
         "OPT → H-1B → PERM + I-140",
@@ -101,7 +101,7 @@ export const esContent: ContentCopy = {
           clock: "Debe presentarse mientras el PERM siga vigente, es decir, dentro de 180 días después de la certificación",
           what: "El empleador presenta el I-140 para demostrar que usted cumple los requisitos del puesto y que la empresa puede pagar el salario. Si se aprueba, quedan fijadas la categoría EB y la fecha de prioridad. Con un I-140 aprobado, puede extender el H-1B más allá de 6 años mientras espera un número de visa.",
           docs: [
-            "Aprobación firmada del PERM (ETA-9089 Final Determination)",
+            "Certificación firmada del PERM (ETA-9089 Final Determination)",
             "Formulario I-140 y documentos financieros del empleador",
             "Pruebas de título y experiencia",
             "Se puede pagar para pedir trámite acelerado",
@@ -157,7 +157,7 @@ export const esContent: ContentCopy = {
         "Tarjeta condicional o de 10 años",
       ],
       branches: [
-        "¿Quién patrocina es residente y no ciudadano? Vea la preferencia familiar F2A",
+        "¿Quien patrocina es residente y no ciudadano? Vea la preferencia familiar F2A",
         "¿Hay maltrato en el matrimonio? VAWA permite autopeticionarse, sin cooperación de la otra persona",
       ],
       states: [
@@ -507,7 +507,7 @@ export const esContent: ContentCopy = {
           t: "Evaluar con honestidad si el caso de asilo encaja",
           tag: "Elegibilidad",
           clock: "El plazo ya corre: por lo general hay que presentar dentro de 1 año desde la última llegada",
-          what: "Relacione los hechos con los cinco motivos protegidos y con la situación de su país. Solo si cambiaron las circunstancias, o hubo circunstancias extraordinarias, y luego presenta en un tiempo razonable, puede aceptarse una presentación tardía. La retención de expulsión (withholding of removal) y la protección de la Convención contra la Tortura no tienen el plazo de un año, pero tampoco llevan a la tarjeta verde.",
+          what: "Relacione los hechos con los cinco motivos protegidos y con la situación de su país. Solo si cambiaron las circunstancias, o hubo circunstancias extraordinarias, y luego presenta en un tiempo razonable, puede aceptarse una presentación tardía. Withholding of removal (protección para no ser expulsado a un país donde hay persecución) y la protección de la Convención contra la Tortura no tienen el plazo de un año, pero tampoco llevan a la tarjeta verde.",
           docs: [
             "Declaración personal detallada y coherente",
             "Informes sobre la situación del país",
@@ -533,7 +533,7 @@ export const esContent: ContentCopy = {
         },
         {
           t: "Permiso de trabajo mientras el caso está pendiente",
-          tag: "Beneficio de paso",
+          tag: "Beneficio mientras el caso está pendiente",
           clock: "Puede pedir el EAD 150 días después de presentar. No se emite antes de 180 días. Hay reglas que detienen el conteo",
           what: "Quien tiene una solicitud de asilo pendiente puede pedir autorización de empleo en la categoría (c)(8). Si el retraso lo causa el propio solicitante, el conteo se detiene. Si se concede el asilo, puede trabajar de inmediato, tenga o no el EAD.",
           docs: [
@@ -582,9 +582,9 @@ export const esContent: ContentCopy = {
       sponsor: "No hay patrocinador. Se basa en una selección al azar",
       queue: "55.000 visas al año. Llegar a tiempo depende del número de rango",
       conditional: "No. La tarjeta es de 10 años",
-      driver: "Primero, si sale seleccionado; después, el número de rango y si alcanza a terminar antes del 30 de septiembre",
+      driver: "Primero, si sale seleccionado; después, el número de rango y si alcanza a terminar a más tardar el 30 de septiembre",
       summary:
-        "Cada año hay hasta 55.000 visas de inmigrante para personas nacidas en países con baja tasa de inmigración hacia EE. UU., asignadas por sorteo. Hoy la inscripción cuesta 1 dólar. El Departamento de Estado anuncia cada año la ventana de inscripción y la fecha de resultados; no dé por hecho que sea de octubre a noviembre. Salir seleccionado solo autoriza a solicitar. Todo debe terminar antes del 30 de septiembre del año del programa.",
+        "Cada año hay hasta 55.000 visas de inmigrante para personas nacidas en países con baja tasa de inmigración hacia EE. UU., asignadas por sorteo. Hoy la inscripción cuesta 1 dólar. El Departamento de Estado anuncia cada año la ventana de inscripción y la fecha de resultados; no dé por hecho que sea de octubre a noviembre. Salir seleccionado solo autoriza a solicitar. Todo debe terminar a más tardar el 30 de septiembre del año del programa.",
       lane: [
         "País de nacimiento elegible",
         "Inscripción de 1 dólar en la ventana anunciada",
@@ -643,8 +643,8 @@ export const esContent: ContentCopy = {
         {
           t: "Entrevista y emisión",
           tag: "Último paso",
-          clock: "La visa debe emitirse antes del 30 de septiembre del año del programa, o el I-485 debe aprobarse antes de esa fecha",
-          what: "En la ruta consular: DS-260, documentos, examen médico, entrevista, visa de inmigrante, y entrada como residente. Si ya está legalmente en EE. UU. y puede terminar antes del 30 de septiembre, a veces es posible ajustar con el I-485.",
+          clock: "La visa debe emitirse a más tardar el 30 de septiembre del año del programa, o el I-485 debe aprobarse ese mismo día o antes",
+          what: "En la ruta consular: DS-260, documentos, examen médico, entrevista, visa de inmigrante, y entrada como residente. Si ya está legalmente en EE. UU. y puede terminar a más tardar el 30 de septiembre, a veces es posible ajustar con el I-485.",
           docs: [
             "DS-260 o formulario I-485",
             "Prueba de estudios o de trabajo",
@@ -836,7 +836,7 @@ export const esContent: ContentCopy = {
     [
       "30 de septiembre",
       "Vencimiento de la visa de diversidad",
-      "Después de la selección, la solicitud, la emisión de la visa o el ajuste deben terminar antes del 30 de septiembre del año del programa. No se traslada al año siguiente.",
+      "Después de la selección, la solicitud, la emisión de la visa o el ajuste deben terminar a más tardar el 30 de septiembre del año del programa. No se traslada al año siguiente.",
     ],
     [
       "90 / 150 días",

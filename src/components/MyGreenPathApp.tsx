@@ -65,7 +65,8 @@ type ModalState = {
 };
 
 type ToastState = {
-  text: string;
+  kind: "switched" | "undone" | "reset";
+  routeId?: RouteId;
   undo?: () => void;
 };
 
@@ -166,8 +167,8 @@ export default function MyGreenPathApp() {
   }, []);
 
   const showToast = useCallback(
-    (text: string, undo?: () => void) => {
-      setToast({ text, undo });
+    (kind: ToastState["kind"], routeId?: RouteId, undo?: () => void) => {
+      setToast({ kind, routeId, undo });
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
       toastTimer.current = window.setTimeout(() => {
         setToast(null);
@@ -176,6 +177,14 @@ export default function MyGreenPathApp() {
     },
     [],
   );
+
+  const toastText = toast
+    ? toast.kind === "reset"
+      ? ui.resetDone
+      : t(toast.kind === "switched" ? ui.switchedToast : ui.undoneToast, {
+          route: routeById(toast.routeId ?? currentRoute).short,
+        })
+    : "";
 
   const closeModal = useCallback(() => {
     setModal(null);
@@ -197,9 +206,9 @@ export default function MyGreenPathApp() {
       }));
       setSummaryExpanded(false);
       setTab(previous.tab, { focusPanel: true });
-      showToast(t(ui.undoneToast, { route: routeById(previous.route).short }));
+      showToast("undone", previous.route);
     },
-    [routeById, setTab, showToast, t, ui.undoneToast],
+    [setTab, showToast],
   );
 
   const requestRouteSwitch = useCallback(
@@ -221,9 +230,7 @@ export default function MyGreenPathApp() {
         action: () => {
           selectRoute(id);
           setTab("mypath", { scrollTo: "explorer", focusPanel: true });
-          showToast(t(ui.switchedToast, { route: target.short }), () =>
-            restoreSwitch(previous),
-          );
+          showToast("switched", id, () => restoreSwitch(previous));
         },
       });
     },
@@ -241,7 +248,6 @@ export default function MyGreenPathApp() {
       ui.switchBody,
       ui.switchConfirm,
       ui.switchTitle,
-      ui.switchedToast,
     ],
   );
 
@@ -254,9 +260,7 @@ export default function MyGreenPathApp() {
     };
     selectRoute(id);
     scrollToId("explorer", true);
-    showToast(t(ui.switchedToast, { route: routeById(id).short }), () =>
-      restoreSwitch(previous),
-    );
+    showToast("switched", id, () => restoreSwitch(previous));
   };
 
   useEffect(() => {
@@ -431,7 +435,7 @@ export default function MyGreenPathApp() {
         resetPlannerProgress();
         setSummaryExpanded(false);
         setTab("mypath", { focusPanel: true });
-        showToast(ui.resetDone);
+        showToast("reset");
       },
     });
   };
@@ -877,9 +881,9 @@ export default function MyGreenPathApp() {
             <div className="section-head">
               <h2>{ui.mapTitle}</h2>
               <p>
-                {ui.mapIntroBefore} <strong>{ui.mapIntroStart}</strong>
-                {ui.mapIntroMid} <strong>{ui.mapIntroPetition}</strong>
-                {ui.mapIntroQueueLead} <strong>{ui.mapIntroQueue}</strong>
+                {ui.mapIntroBefore}<strong>{ui.mapIntroStart}</strong>
+                {ui.mapIntroMid}<strong>{ui.mapIntroPetition}</strong>
+                {ui.mapIntroQueueLead}<strong>{ui.mapIntroQueue}</strong>
                 {ui.mapIntroEnd}
               </p>
             </div>
@@ -1437,7 +1441,7 @@ export default function MyGreenPathApp() {
 
       {toast ? (
         <div className="toast" role="status" aria-live="polite">
-          <p>{toast.text}</p>
+          <p>{toastText}</p>
           {toast.undo ? (
             <button
               className="toast-undo"

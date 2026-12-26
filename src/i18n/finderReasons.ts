@@ -39,7 +39,7 @@ export const FINDER_REASONS: Record<LocaleId, (string | null)[][]> = {
   ],
   zh: [
     [
-      "因为你目前是在美国的 F-1 学生",
+      "因为你是目前在美国的 F-1 学生",
       "因为你已经持签证在美国工作",
       "因为你人在美国境外",
       "因为你目前的身份还不清楚",
@@ -47,7 +47,7 @@ export const FINDER_REASONS: Record<LocaleId, (string | null)[][]> = {
     [
       "因为你的配偶或未婚夫/妻是美国公民",
       "因为你的配偶持有绿卡",
-      "因为你有亲近亲属是美国公民",
+      "因为你有近亲是美国公民",
       null,
     ],
     [
@@ -90,7 +90,7 @@ export const FINDER_REASONS: Record<LocaleId, (string | null)[][]> = {
       null,
     ],
     [
-      "Vì bạn sợ bị bức hại vì một căn cứ được bảo vệ",
+      "Vì bạn sợ bị bức hại vì một lý do được luật bảo vệ",
       "Vì bạn từng bị hại bởi tội phạm, buôn người hoặc bạo hành",
       null,
     ],
