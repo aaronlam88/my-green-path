@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <TrustPage title="Privacy" updated="December 22, 2026">
+    <TrustPage title="Privacy" updated="December 25, 2026">
       <p>
         MyGreenPath is an educational planner. This page explains what the website
         stores and which outside services are involved.
@@ -18,8 +18,11 @@ export default function PrivacyPage() {
       <h2>What stays on your device</h2>
       <p>
         The selected language is saved in your browser under the key{" "}
-        <code>mgp-locale</code>. Checklist progress is kept for the current
-        session only. Closing the tab clears that progress.
+        <code>mgp-locale</code>. Your selected route, checklist ticks, completed
+        steps, Finder answers, and deadline filter are saved in this browser
+        under the key <code>mygreenpath-progress-v1</code>. That progress stays
+        on this device and is not sent to MyGreenPath. Use Reset saved progress
+        on the planner to clear it.
       </p>
       <h2>What MyGreenPath does not collect</h2>
       <p>

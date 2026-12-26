@@ -52,7 +52,7 @@ export const ROUTES: Route[] = [
         "t": "Post-completion OPT",
         "tag": "Work authorization",
         "clock": "Up to 12 months · max 90 days of unemployment total",
-        "what": "Work in your field of study for any employer. File Form I-765 up to 90 days before your program end date and no later than 60 days after; you cannot work until the EAD card arrives and its start date hits.",
+        "what": "Work in your field of study for any employer. File Form I-765 up to 90 days before your program end date and no later than 60 days after, and within 30 days after your DSO enters the OPT recommendation in SEVIS. You cannot work until the EAD card arrives and its start date hits.",
         "docs": [
           "DSO OPT recommendation in SEVIS",
           "Form I-765 + fee",
@@ -60,7 +60,7 @@ export const ROUTES: Route[] = [
           "Job directly related to your major"
         ],
         "advance": "Land a qualifying job and keep unemployment under 90 days while the next clock runs.",
-        "watch": "The 90 unemployment days are cumulative and counted from your EAD start date, employed or not."
+        "watch": "Unemployment days are cumulative from the start date on your EAD. Only days without a qualifying job count. A day you are employed in a qualifying job does not count, and unused days do not reset."
       },
       {
         "t": "STEM OPT extension",
@@ -71,7 +71,7 @@ export const ROUTES: Route[] = [
           "STEM degree on the DHS list",
           "E-Verify employer",
           "Form I-983 training plan signed by employer",
-          "Form I-765 filed up to 90 days before OPT ends"
+          "Form I-765 filed up to 90 days before OPT ends, within 60 days of the DSO recommendation, and before the current EAD expires"
         ],
         "advance": "Stay employed, file 6/12/18/24-month validation reports and I-983 evaluations on time.",
         "watch": "Non-STEM degrees get no extension — one OPT year, usually one lottery shot. A second, higher degree can restart OPT."
@@ -80,7 +80,7 @@ export const ROUTES: Route[] = [
         "t": "H-1B (or another work status)",
         "tag": "Bridge status",
         "clock": "H-1B: 3 + 3 years (6 max, extendable with a pending green-card case) · registration each March",
-        "what": "A cap-subject employer registers you in the March H-1B lottery (65,000 + 20,000 U.S. master's numbers); if selected, it files Form I-129 for an October 1 start. Cap-gap can extend F-1/OPT while a timely change-of-status petition is pending. Alternatives that skip the lottery: cap-exempt employers (universities, nonprofits), O-1 for extraordinary ability, L-1 intracompany transfer, TN/E-3 by nationality.",
+        "what": "A cap-subject employer registers you in the March H-1B selection (65,000 + 20,000 U.S. master's numbers). When registrations exceed the cap, USCIS currently uses a weighted selection based on wage level, not a pure random draw — confirm that year's instructions. If selected, the employer files Form I-129 for an October 1 start. Cap-gap can extend F-1/OPT while a timely change-of-status petition is pending. Alternatives that skip the cap: cap-exempt employers (universities, nonprofits), O-1 for extraordinary ability, L-1 intracompany transfer, TN/E-3 by nationality.",
         "docs": [
           "Employer willing to register you in March",
           "Degree + credential evaluation if foreign",
@@ -110,7 +110,7 @@ export const ROUTES: Route[] = [
         "clock": "File while PERM is valid (180 days after certification)",
         "what": "The employer files Form I-140 proving you meet the job's requirements and it can pay the wage. Approval locks in your EB category and priority date; with an approved I-140 you can extend H-1B beyond 6 years while you wait for a visa number.",
         "docs": [
-          "Certified PERM (ETA-9089)",
+          "Signed PERM approval (ETA-9089 Final Determination)",
           "Form I-140 + employer financials",
           "Degree / experience evidence",
           "Premium processing available for a fee"
@@ -314,7 +314,7 @@ export const ROUTES: Route[] = [
           "CSPA age calculation for children"
         ],
         "advance": "Priority date current → case becomes documentarily qualified.",
-        "watch": "Letting an NVC case sit untouched for a year can terminate it. Respond to every notice."
+        "watch": "After NVC notifies you that a visa is available, failing to apply within one year can terminate the petition. Contact NVC at least yearly, and respond to every notice."
       },
       {
         "t": "NVC / adjustment + interview",
@@ -381,7 +381,7 @@ export const ROUTES: Route[] = [
         "clock": "Filing date = priority date; premium processing available for a fee",
         "what": "You file Form I-140 yourself with a petition letter mapping evidence to each legal element. No PERM, no employer, no job offer. Requests for Evidence (RFEs) are common and answerable if the record is real.",
         "docs": [
-          "Form I-140 + ETA-9089 Appendix A (NIW)",
+          "Form I-140 + ETA-9089 Appendix A and Final Determination not certified by DOL (NIW)",
           "Petition letter + exhibit index",
           "Expert letters (independent > collaborators)",
           "Degree / credential evidence"
@@ -429,7 +429,7 @@ export const ROUTES: Route[] = [
     "queue": "Yes — set-asides (rural/high-unemployment/infrastructure) vs unreserved",
     "conditional": "Yes — 2 years, then I-829",
     "driver": "Petition adjudication + visa availability by country/category",
-    "summary": "Invest at least $800,000 in a targeted employment area or infrastructure project — or $1,050,000 elsewhere (amounts for petitions filed through Dec 31, 2026; a statutory inflation adjustment applies from Jan 1, 2027) — in a new U.S. commercial enterprise creating 10 full-time jobs. Direct investment you run yourself, or a regional-center project you fund passively. Spouse and unmarried children under 21 included.",
+    "summary": "Through Dec 31, 2026, invest at least $800,000 in a targeted employment area or infrastructure project, or $1,050,000 elsewhere. USCIS has announced that petitions filed on or after Jan 1, 2027 need at least $937,500 or $1,250,000. The money must go into a new U.S. commercial enterprise creating 10 full-time jobs. Direct investment you run yourself, or a regional-center project you fund passively. Spouse and unmarried children under 21 included.",
     "lane": [
       "Capital + lawful source",
       "Invest → I-526 / I-526E",
@@ -479,7 +479,7 @@ export const ROUTES: Route[] = [
       {
         "t": "Invest + file I-526 / I-526E",
         "tag": "Petition",
-        "clock": "Investment must be committed/at risk; amounts adjust for inflation from Jan 1, 2027",
+        "clock": "Investment must be committed and at risk. Through Dec 31, 2026 the minimums are $800,000 or $1,050,000; petitions filed on or after Jan 1, 2027 use $937,500 or $1,250,000",
         "what": "Capital goes into the new commercial enterprise and the petition is filed. If you are lawfully in the U.S. and a visa is available, Form I-485 can be filed concurrently — bringing work/travel permits while the petition pends. This concurrent-filing feature makes EB-5 popular with students already in status.",
         "docs": [
           "Form I-526 (direct) or I-526E (regional center)",
@@ -571,7 +571,7 @@ export const ROUTES: Route[] = [
           "Translations with certificates"
         ],
         "advance": "Receipt notice + biometrics; case pending and you may remain while it is decided.",
-        "watch": "Fees and procedures in this area have changed repeatedly in 2025–2026 — verify current I-589 instructions before filing."
+        "watch": "Form I-589 has no USCIS filing fee, but the principal applicant currently owes a separate asylum application fee when filing and an annual asylum fee while the case stays pending. Amounts change — check the current USCIS fee schedule and I-589 instructions before filing."
       },
       {
         "t": "Work permit while pending",
@@ -627,10 +627,10 @@ export const ROUTES: Route[] = [
     "queue": "55,000 visas/year; rank number controls timing",
     "conditional": "No — 10-year card",
     "driver": "Luck, then rank number + processing speed before Sep 30",
-    "summary": "Up to 55,000 immigrant visas a year for people born in countries with low U.S. immigration rates, allocated by random drawing. Entry is free and brief (usually October–November); selection is only permission to apply, and everything must finish by September 30 of the program year.",
+    "summary": "Up to 55,000 immigrant visas a year for people born in countries with low U.S. immigration rates, allocated by random drawing. Registration currently costs $1, and the State Department announces each year's window and result date — do not assume October–November. Selection is only permission to apply, and everything must finish by September 30 of the program year.",
     "lane": [
       "Eligible birth country",
-      "Free entry (Oct–Nov)",
+      "$1 entry in the announced window",
       "Selected? Rank number queue",
       "DS-260 or I-485 + interview",
       "Green card"
@@ -638,7 +638,7 @@ export const ROUTES: Route[] = [
     "branches": [
       [
         "student",
-        "Students: enter every year — it costs nothing and does not hurt F-1 by itself"
+        "Students: enter every year you are eligible — the official registration fee is $1, and entering does not by itself end F-1"
       ],
       [
         "investor",
@@ -663,21 +663,22 @@ export const ROUTES: Route[] = [
       {
         "t": "Enter during the window",
         "tag": "Lottery",
-        "clock": "~5-week window, usually October–November · one entry per person, duplicates disqualify all",
-        "what": "Submit the free electronic entry at the official State Department site only, with a compliant photo. Save the confirmation number — it is the only way to check results; the government will not email you that you won.",
+        "clock": "The State Department sets each year's window · one entry per person, duplicates disqualify all",
+        "what": "Submit the electronic entry only at the official State Department site. Pay the $1 registration fee, upload a compliant photo, and provide a valid passport number plus a scan of the biographic and signature page unless a narrow exemption applies. Save the confirmation number — it is the only way to check results; the government will not email you that you won.",
         "docs": [
           "Official entry form (dvprogram.state.gov)",
           "Compliant digital photo",
+          "Valid passport number and biographic-page scan, unless exempt",
           "Confirmation number saved safely",
           "Exact biographic data"
         ],
         "advance": "Entry accepted with confirmation number in hand.",
-        "watch": "Scam sites charge fees and harvest data. Entry is free and only on the .gov site."
+        "watch": "Scam sites charge more than the official $1 fee and harvest data. Register only on the .gov site, and confirm the current fee there."
       },
       {
         "t": "Selection + rank number",
         "tag": "Queue",
-        "clock": "Results the following May; visas issued Oct 1 – Sep 30 of the program year",
+        "clock": "Results on the date in that year's instructions; visas issued Oct 1 – Sep 30 of the program year",
         "what": "More people are selected than visas exist. Your rank/case number and region determine when (if ever) you can be scheduled. Low numbers move early; high numbers may never become current.",
         "docs": [
           "Entrant Status Check with confirmation number",
@@ -714,7 +715,7 @@ export const ROUTES: Route[] = [
     "queue": "Varies; U visa has a long capped queue",
     "conditional": "Generally no",
     "driver": "Certification/petition backlogs, then adjustment rules per category",
-    "summary": "Circumstance-based routes Congress created for people the main categories fail: VAWA self-petitions for abused spouses/children/parents, T status for trafficking victims, U status for crime victims who assist law enforcement, Special Immigrant Juvenile Status for abused/neglected/abandoned children, and EB-4 special immigrants (certain religious workers, translators, and others).",
+    "summary": "Circumstance-based routes Congress created for people the main categories fail: VAWA self-petitions for abused spouses/children/parents, T status for trafficking victims, U status for crime victims who assist law enforcement, Special Immigrant Juvenile Status for abused/neglected/abandoned children, and EB-4 special immigrants (certain religious workers, translators, and others). Non-minister religious-worker EB-4 is currently authorized only through March 19, 2027, unless Congress extends it; ministers are not on that sunset.",
     "lane": [
       "Qualifying circumstance",
       "I-360 / I-914 / I-918 petition",

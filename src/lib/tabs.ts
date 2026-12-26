@@ -20,8 +20,8 @@ export const TAB_META: Record<
 > = {
   mypath: { label: "My Path", sub: "What's ahead" },
   explore: { label: "Explore", sub: "All 9 routes" },
-  deadlines: { label: "Deadlines", sub: "Clocks that end cases" },
-  finder: { label: "Finder", sub: "Which path fits me?" },
+  deadlines: { label: "Deadlines", sub: "Your route first" },
+  finder: { label: "Find my route", sub: "Answer 7 questions" },
 };
 
 export function isNarrow() {

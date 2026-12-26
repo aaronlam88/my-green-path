@@ -44,10 +44,18 @@ export const CLOCKS: ClockItem[] = [
   [
     "Jan 1, 2027",
     "EB-5 amount adjustment",
-    "Statutory inflation adjustment to the $800k/$1.05M minimums for petitions filed on/after this date — verify current figures."
+    "USCIS announced new minimums for petitions filed on or after this date: $937,500 in a targeted employment area or infrastructure project, and $1,250,000 elsewhere. Petitions filed through Dec 31, 2026 use $800,000 and $1,050,000. Confirm the figures before investing."
   ]
 ];
 
-export const CLOCK_ROUTES: RouteId[] = [
-  "asylum","marriage","marriage","dv","student","student","student","asylum","investor",
+export const CLOCK_ROUTES: RouteId[][] = [
+  ["asylum"],
+  ["marriage"],
+  ["marriage", "investor"],
+  ["dv"],
+  ["student"],
+  ["student"],
+  ["student"],
+  ["asylum"],
+  ["investor"],
 ];
