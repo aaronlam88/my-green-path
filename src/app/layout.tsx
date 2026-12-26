@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import AdSenseScript from "@/components/AdSenseScript";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { LOCALE_STORAGE_KEY } from "@/i18n/config";
@@ -107,6 +108,7 @@ export default function RootLayout({
           <AdSenseScript />
           {children}
         </LocaleProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
